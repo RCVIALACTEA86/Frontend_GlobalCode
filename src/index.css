@@ -1,0 +1,71 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+body {
+  margin: 0;
+  font-family:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Fira Sans",
+    "Droid Sans", "Helvetica Neue", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+@keyframes gc-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -14px, 0);
+  }
+}
+
+@keyframes gc-blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes gc-dash {
+  to {
+    stroke-dashoffset: -20;
+  }
+}
+
+.gc-float {
+  animation: gc-float 7s ease-in-out infinite;
+}
+
+.gc-cursor {
+  animation: gc-blink 1.1s steps(1, end) infinite;
+}
+
+.gc-flow {
+  stroke-dasharray: 5 7;
+  animation: gc-dash 1.4s linear infinite;
+}
+
+.gc-grid {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.14) 1px, transparent 1px);
+  background-size: 46px 46px;
+  transform: perspective(700px) rotateX(62deg) scale(1.8);
+  transform-origin: center bottom;
+  -webkit-mask-image: linear-gradient(to top, #000 10%, transparent 75%);
+  mask-image: linear-gradient(to top, #000 10%, transparent 75%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gc-float,
+  .gc-cursor,
+  .gc-flow {
+    animation: none;
+  }
+}

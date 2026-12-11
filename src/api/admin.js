@@ -1,0 +1,28 @@
+import instanceAxios from "./axios.js";
+
+export const adminLoginRequest = (data) => instanceAxios.post("/admin/login", data);
+
+export const adminLogoutRequest = () => instanceAxios.post("/admin/logout");
+
+export const adminVerifyRequest = () => instanceAxios.get("/admin/verify");
+
+export const listarUsuariosRequest = () => instanceAxios.get("/admin/usuarios");
+
+export const listarAdminsRequest = () => instanceAxios.get("/admin/admins");
+
+export const crearAdminRequest = (data) => instanceAxios.post("/admin/admins", data);
+
+export const listarFoliosEmpresasRequest = () => instanceAxios.get("/admin/folios/empresas");
+
+export const crearFolioEmpresaRequest = (data) =>
+  instanceAxios.post("/admin/folios/empresas", data);
+
+export const eliminarFolioEmpresaRequest = (folio) =>
+  instanceAxios.delete(`/admin/folios/empresas/${folio}`);
+
+export const listarFoliosAccesosRequest = () => instanceAxios.get("/admin/folios/accesos");
+
+export const crearFolioAccesoRequest = (data) => instanceAxios.post("/admin/folios/accesos", data);
+
+export const eliminarFolioAccesoRequest = (id) =>
+  instanceAxios.delete(`/admin/folios/accesos/${id}`);
