@@ -17,11 +17,11 @@ function Brand({ variant = "dark", className = "" }) {
             : "gap-1.5 text-xs tracking-[0.25em] text-slate-900 sm:gap-2 sm:text-sm sm:tracking-[0.35em]"
         }`}
       >
-        <span>GLOBAL</span>
+        <span>CODE</span>
         <span className={light ? "font-light text-violet-200" : "font-light text-violet-700"}>
           /
         </span>
-        <span className={`font-light ${light ? "text-white/75" : "text-slate-500"}`}>CODE</span>
+        <span className={`font-light ${light ? "text-white/75" : "text-slate-500"}`}>GLOBAL</span>
       </div>
     </div>
   );
