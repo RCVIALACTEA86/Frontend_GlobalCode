@@ -335,9 +335,9 @@ function HomePage() {
     if (plazoVencido)
       return "El plazo de 120 horas (5 días) para completar el proceso ha vencido. El sistema ha bloqueado las peticiones.";
     if (unicoVencido && !acceso?.suscripcionActiva)
-      return "Tu acceso de 24 horas ha vencido. Paga de nuevo ($45) o contrata el plan mensual ($90) para continuar.";
+      return "Tu acceso de 24 horas ha vencido. Paga de nuevo ($40) o contrata el plan mensual ($90) para continuar.";
     if (bloqueado)
-      return "Petición enviada. Para cargar o enviar otra petición, paga de nuevo ($45) o contrata el plan mensual ($90).";
+      return "Petición enviada. Para cargar o enviar otra petición, paga de nuevo ($40) o contrata el plan mensual ($90).";
     if (!tieneAcceso) return "";
     if (acceso?.suscripcionActiva)
       return "Puedes reenviar peticiones durante el mes. Los archivos y compilaciones se actualizarán.";
