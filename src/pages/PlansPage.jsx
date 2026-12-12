@@ -7,7 +7,7 @@ const OPCIONES = [
   {
     id: "unico",
     nombre: "Acceso 24 horas",
-    precio: 40,
+    precio: 45,
     periodo: "MXN / 24 horas",
     descripcion: "Sube peticiones de test sin límites durante 24 horas.",
     features: [
@@ -207,7 +207,7 @@ function PlansPage() {
                       ? "Redirigiendo…"
                       : esIlimitado
                         ? "Suscribirme $90 MXN/mes"
-                        : "Pagar $40 MXN"}
+                        : "Pagar $45 MXN"}
                 </button>
               </div>
             );
