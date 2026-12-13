@@ -9,7 +9,7 @@ const OPCIONES = [
     nombre: "Acceso 24 horas",
     precio: 40,
     periodo: "MXN / 24 horas",
-    descripcion: "Sube peticiones de test sin límites durante 24 horas.",
+    descripcion: "Sube peticiones de Test sin límites durante 24 horas.",
     features: [
       "Peticiones ilimitadas durante 24 horas",
       "Sube backend, frontend y readme sin límite",
@@ -23,7 +23,7 @@ const OPCIONES = [
     nombre: "Ilimitado mensual",
     precio: 90,
     periodo: "MXN / mes",
-    descripcion: "Peticiones de test ilimitadas durante un mes.",
+    descripcion: "Peticiones de Test ilimitadas durante un mes.",
     features: [
       "Peticiones de test ilimitadas",
       "Edita y reenvía cuando quieras",
