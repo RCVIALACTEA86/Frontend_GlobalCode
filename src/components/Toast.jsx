@@ -52,6 +52,12 @@ function CloseIcon() {
 
 function Toast({ toast, onClose }) {
   const esError = toast.type === "error";
+  const esConfirm = Boolean(toast.confirm);
+
+  const handleCancel = () => {
+    toast.onCancel?.();
+    onClose();
+  };
 
   return (
     <div
@@ -59,7 +65,7 @@ function Toast({ toast, onClose }) {
       role="dialog"
       aria-modal="true"
       aria-labelledby="toast-title"
-      onClick={onClose}
+      onClick={esConfirm ? handleCancel : onClose}
     >
       <div className="flex min-h-full items-center justify-center p-4">
         <div
@@ -68,7 +74,7 @@ function Toast({ toast, onClose }) {
         >
           <button
             type="button"
-            onClick={onClose}
+            onClick={esConfirm ? handleCancel : onClose}
             aria-label="Cerrar"
             className="absolute right-3 top-3 grid h-9 w-9 place-items-center rounded-full bg-slate-100 text-slate-500 transition hover:bg-slate-200"
           >
@@ -88,18 +94,42 @@ function Toast({ toast, onClose }) {
           </h2>
           {toast.message && <p className="mt-2 text-sm text-slate-500">{toast.message}</p>}
 
-          <button
-            type="button"
-            onClick={() => {
-              toast.onAccept?.();
-              onClose();
-            }}
-            className={`mt-6 w-full rounded-xl py-3 text-sm font-semibold text-white transition ${
-              esError ? "bg-rose-600 hover:bg-rose-700" : "bg-violet-600 hover:bg-violet-700"
-            }`}
-          >
-            Aceptar
-          </button>
+          {esConfirm ? (
+            <div className="mt-6 flex gap-3">
+              <button
+                type="button"
+                onClick={handleCancel}
+                className="flex-1 rounded-xl border border-slate-300 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+              >
+                {toast.cancelLabel || "Cancelar"}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  toast.onAccept?.();
+                  onClose();
+                }}
+                className={`flex-1 rounded-xl py-3 text-sm font-semibold text-white transition ${
+                  esError ? "bg-rose-600 hover:bg-rose-700" : "bg-violet-600 hover:bg-violet-700"
+                }`}
+              >
+                {toast.acceptLabel || "Aceptar"}
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => {
+                toast.onAccept?.();
+                onClose();
+              }}
+              className={`mt-6 w-full rounded-xl py-3 text-sm font-semibold text-white transition ${
+                esError ? "bg-rose-600 hover:bg-rose-700" : "bg-violet-600 hover:bg-violet-700"
+              }`}
+            >
+              Aceptar
+            </button>
+          )}
         </div>
       </div>
     </div>

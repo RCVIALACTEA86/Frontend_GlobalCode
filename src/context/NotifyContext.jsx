@@ -29,7 +29,11 @@ export function NotifyProvider({ children }) {
       type,
       title: data.title ?? (type === "error" ? "Algo salió mal" : "¡Excelente!"),
       message: data.message ?? "",
+      confirm: Boolean(data.confirm),
+      acceptLabel: data.acceptLabel,
+      cancelLabel: data.cancelLabel,
       onAccept: typeof data.onAccept === "function" ? data.onAccept : null,
+      onCancel: typeof data.onCancel === "function" ? data.onCancel : null,
     });
 
     const duration = data.duration ?? DEFAULT_DURATION;

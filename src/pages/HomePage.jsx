@@ -326,9 +326,7 @@ function HomePage() {
     }
   };
 
-  const handleEliminar = async (proyecto) => {
-    if (!window.confirm(`¿Eliminar "${proyecto.nombre_archivo}"?`)) return;
-
+  const ejecutarEliminar = async (proyecto) => {
     setError("");
     setDeletingId(proyecto.idproyecto);
     try {
@@ -340,6 +338,19 @@ function HomePage() {
     } finally {
       setDeletingId(null);
     }
+  };
+
+  const handleEliminar = (proyecto) => {
+    notify({
+      type: "error",
+      title: "Eliminar archivo",
+      message: `¿Eliminar "${proyecto.nombre_archivo}"?`,
+      confirm: true,
+      duration: 0,
+      acceptLabel: "Eliminar",
+      cancelLabel: "Cancelar",
+      onAccept: () => ejecutarEliminar(proyecto),
+    });
   };
 
   const descripcionTest = (() => {
