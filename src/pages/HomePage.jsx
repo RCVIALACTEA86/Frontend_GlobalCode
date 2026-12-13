@@ -63,7 +63,7 @@ function HomePage() {
   const [acceso, setAcceso] = useState(null);
   const [pagoOk, setPagoOk] = useState(pago === "ok");
   const [procesando, setProcesando] = useState(false);
-  const [faseProceso, setFaseProceso] = useState("Desplegando proyecto");
+  const [faseProceso, setFaseProceso] = useState("Rescatando Archivos");
   const [progreso, setProgreso] = useState(0);
   const procesoRef = useRef(null);
   const [folio, setFolio] = useState("");
@@ -264,13 +264,15 @@ function HomePage() {
     setEnviandoTest(true);
     setProcesando(true);
     setProgreso(0);
-    setFaseProceso("Desplegando proyecto");
+    setFaseProceso("Rescatando Archivos");
 
     const inicio = Date.now();
     const intervalo = setInterval(() => {
       const transcurrido = Date.now() - inicio;
       setProgreso(Math.min(100, (transcurrido / 25000) * 100));
-      setFaseProceso(transcurrido < 10000 ? "Desplegando proyecto" : "Envio de compilación");
+      setFaseProceso(
+        transcurrido < 10000 ? "Rescatando Archivos" : "Enviando Archivos al Compilador",
+      );
     }, 200);
     procesoRef.current = intervalo;
 
@@ -284,10 +286,10 @@ function HomePage() {
         /* el estado se refrescará en la próxima carga */
       }
     } catch (err) {
-      apiError = err.response?.data?.message || "No se pudo enviar la petición de test";
+      apiError = err.response?.data?.message || "No se pudo enviar la petición de Test";
     }
 
-    // La barra de carga dura 25 s: 10 s "Desplegando proyecto" y 15 s "Envio de compilación".
+    // La barra de carga dura 25 s: 10 s "Rescatando Archivos" y 15 s "Enviando Archivos al Compilador".
     if (!apiError) {
       const restante = Math.max(0, 25000 - (Date.now() - inicio));
       if (restante > 0) {
@@ -353,7 +355,7 @@ function HomePage() {
     setEnviandoTest(true);
     setProcesando(true);
     setProgreso(0);
-    setFaseProceso("Desplegando");
+    setFaseProceso("Rescatando Archivos");
 
     const duracion = 15000;
     const inicio = Date.now();

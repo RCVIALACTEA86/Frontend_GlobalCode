@@ -237,7 +237,7 @@ function AdminFolios() {
       <section className="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-200 sm:p-8">
         <h2 className="text-lg font-bold text-violet-950">Folios de Empresa</h2>
         <p className="mt-1 text-sm text-slate-500">
-          Registra las empresas cuyo folio se valida al enviar la petición de test.
+          Registra las empresas cuyo folio se valida al enviar la petición de Test.
         </p>
 
         <Mensaje mensaje={empresaMsg} />
@@ -399,7 +399,7 @@ function AdminFolios() {
       <section className="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-200 sm:p-8">
         <h2 className="text-lg font-bold text-violet-950">Folios de Acceso</h2>
         <p className="mt-1 text-sm text-slate-500">
-          Registra los aspirantes y su folio de acceso para validar la petición de test.
+          Registra los aspirantes y su folio de acceso para validar la petición de Test.
         </p>
 
         <Mensaje mensaje={accesoMsg} />

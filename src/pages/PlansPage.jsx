@@ -25,7 +25,7 @@ const OPCIONES = [
     periodo: "MXN / mes",
     descripcion: "Peticiones de Test ilimitadas durante un mes.",
     features: [
-      "Peticiones de test ilimitadas",
+      "Peticiones de Test ilimitadas",
       "Edita y reenvía cuando quieras",
       "Compilaciones de hasta 1GB",
       "Se renueva cada mes",
