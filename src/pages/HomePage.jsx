@@ -554,7 +554,7 @@ function HomePage() {
 
         <UploadCard
           titulo="Cargar Backend o Proyecto Completo"
-          descripcion="Sube un archivo .zip o .rar. Se guardará en tu cuenta."
+          descripcion="Sube un archivo .zip o .rar. del proyecto completo o solo el Backend si esta separado."
           tipo="backend"
           disabled={bloqueado}
           onUploaded={cargarProyectos}
@@ -563,7 +563,7 @@ function HomePage() {
 
         <UploadCard
           titulo="Cargar Frontend"
-          descripcion="Sube un archivo .zip o .rar con tu frontend. Se guardará en tu cuenta."
+          descripcion="Sube un archivo .zip o .rar con el Frontend, si esta separado del Backend. Se guardará en tu cuenta."
           tipo="frontend"
           disabled={bloqueado}
           onUploaded={cargarProyectos}
@@ -572,7 +572,7 @@ function HomePage() {
 
         <UploadCard
           titulo="Cargar Base de Datos"
-          descripcion="Sube un archivo .zip o .rar con tu base de datos. Se guardará en tu cuenta."
+          descripcion="Sube un archivo .zip o .rar con la base de datos usada en el proyecto."
           tipo="bd"
           disabled={bloqueado}
           onUploaded={cargarProyectos}
@@ -581,7 +581,7 @@ function HomePage() {
 
         <UploadCard
           titulo="Cargar Readme"
-          descripcion="Sube un archivo .txt o .md con tu readme. Se guardará en tu cuenta."
+          descripcion="Sube un archivo .txt o .md con el readme del proyecto."
           tipo="readme"
           accept=".txt,.md"
           disabled={bloqueado}
