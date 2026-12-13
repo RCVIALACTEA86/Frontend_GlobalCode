@@ -43,6 +43,7 @@ function UploadCard({
   accept = ".zip,.rar",
   disabled = false,
   onUploaded,
+  onUploadingChange,
 }) {
   const [subiendo, setSubiendo] = useState(false);
   const [error, setError] = useState("");
@@ -85,6 +86,7 @@ function UploadCard({
     }
 
     setSubiendo(true);
+    onUploadingChange?.(true);
     try {
       const formData = new FormData();
       formData.append("archivo", file);
@@ -98,6 +100,7 @@ function UploadCard({
       setError(err.response?.data?.message || "No se pudo cargar el archivo");
     } finally {
       setSubiendo(false);
+      onUploadingChange?.(false);
     }
   };
 

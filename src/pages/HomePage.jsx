@@ -59,6 +59,7 @@ function HomePage() {
   const [error, setError] = useState("");
   const [deletingId, setDeletingId] = useState(null);
   const [enviandoTest, setEnviandoTest] = useState(false);
+  const [subidasEnCurso, setSubidasEnCurso] = useState({});
   const [testStatus, setTestStatus] = useState(null);
   const [acceso, setAcceso] = useState(null);
   const [pagoOk, setPagoOk] = useState(pago === "ok");
@@ -384,8 +385,11 @@ function HomePage() {
     });
   };
 
+  const marcarSubida = (tipo, activo) => setSubidasEnCurso((prev) => ({ ...prev, [tipo]: activo }));
+  const haySubidasActivas = Object.values(subidasEnCurso).some(Boolean);
+
   const handleTestClick = () => {
-    if (plazoVencido) return;
+    if (haySubidasActivas || plazoVencido) return;
     if (!tieneAcceso) {
       iniciarPlanLibre();
       return;
@@ -394,21 +398,25 @@ function HomePage() {
     iniciarEnvioTest();
   };
 
-  const botonTexto = plazoVencido
-    ? "Plazo vencido"
-    : bloqueado
-      ? "Ver planes para otra petición"
-      : !tieneAcceso
-        ? "Pagar para enviar test"
-        : enviandoTest
-          ? "Enviando…"
-          : "Enviar Petición de Test";
+  const botonTexto = haySubidasActivas
+    ? "Esperando carga de archivos…"
+    : plazoVencido
+      ? "Plazo vencido"
+      : bloqueado
+        ? "Ver planes para otra petición"
+        : !tieneAcceso
+          ? "Pagar para enviar test"
+          : enviandoTest
+            ? "Enviando…"
+            : "Enviar Petición de Test";
 
   const botonDeshabilitado = plazoVencido
     ? true
-    : bloqueado || !tieneAcceso
-      ? false
-      : !puedeEnviarTest || enviandoTest;
+    : haySubidasActivas
+      ? true
+      : bloqueado || !tieneAcceso
+        ? false
+        : !puedeEnviarTest || enviandoTest;
 
   return (
     <DashboardLayout title="Peticiones de Test">
@@ -493,6 +501,7 @@ function HomePage() {
           tipo="backend"
           disabled={bloqueado}
           onUploaded={cargarProyectos}
+          onUploadingChange={(activo) => marcarSubida("backend", activo)}
         />
 
         <UploadCard
@@ -501,6 +510,7 @@ function HomePage() {
           tipo="frontend"
           disabled={bloqueado}
           onUploaded={cargarProyectos}
+          onUploadingChange={(activo) => marcarSubida("frontend", activo)}
         />
 
         <UploadCard
@@ -510,6 +520,7 @@ function HomePage() {
           accept=".txt,.md"
           disabled={bloqueado}
           onUploaded={cargarProyectos}
+          onUploadingChange={(activo) => marcarSubida("readme", activo)}
         />
 
         <section className="rounded-3xl bg-white shadow-sm ring-1 ring-slate-200">
