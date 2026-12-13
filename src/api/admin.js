@@ -17,12 +17,18 @@ export const listarFoliosEmpresasRequest = () => instanceAxios.get("/admin/folio
 export const crearFolioEmpresaRequest = (data) =>
   instanceAxios.post("/admin/folios/empresas", data);
 
+export const actualizarFolioEmpresaRequest = (folio, data) =>
+  instanceAxios.put(`/admin/folios/empresas/${folio}`, data);
+
 export const eliminarFolioEmpresaRequest = (folio) =>
   instanceAxios.delete(`/admin/folios/empresas/${folio}`);
 
 export const listarFoliosAccesosRequest = () => instanceAxios.get("/admin/folios/accesos");
 
 export const crearFolioAccesoRequest = (data) => instanceAxios.post("/admin/folios/accesos", data);
+
+export const actualizarFolioAccesoRequest = (id, data) =>
+  instanceAxios.put(`/admin/folios/accesos/${id}`, data);
 
 export const eliminarFolioAccesoRequest = (id) =>
   instanceAxios.delete(`/admin/folios/accesos/${id}`);

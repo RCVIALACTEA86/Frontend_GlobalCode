@@ -52,6 +52,7 @@ function CloseIcon() {
 
 function Toast({ toast, onClose }) {
   const esError = toast.type === "error";
+  const esWarning = toast.type === "warning";
   const esConfirm = Boolean(toast.confirm);
 
   const handleCancel = () => {
@@ -83,10 +84,14 @@ function Toast({ toast, onClose }) {
 
           <div
             className={`mx-auto grid h-24 w-24 place-items-center rounded-full border-4 ${
-              esError ? "border-rose-500 text-rose-500" : "border-violet-600 text-violet-600"
+              esError
+                ? "border-rose-500 text-rose-500"
+                : esWarning
+                  ? "border-amber-500 text-amber-500"
+                  : "border-violet-600 text-violet-600"
             }`}
           >
-            {esError ? <ErrorIcon /> : <CheckIcon />}
+            {esError || esWarning ? <ErrorIcon /> : <CheckIcon />}
           </div>
 
           <h2 id="toast-title" className="mt-6 text-2xl font-bold text-slate-900">
@@ -110,7 +115,11 @@ function Toast({ toast, onClose }) {
                   onClose();
                 }}
                 className={`flex-1 rounded-xl py-3 text-sm font-semibold text-white transition ${
-                  esError ? "bg-rose-600 hover:bg-rose-700" : "bg-violet-600 hover:bg-violet-700"
+                  esError
+                    ? "bg-rose-600 hover:bg-rose-700"
+                    : esWarning
+                      ? "bg-amber-500 hover:bg-amber-600"
+                      : "bg-violet-600 hover:bg-violet-700"
                 }`}
               >
                 {toast.acceptLabel || "Aceptar"}
@@ -124,7 +133,11 @@ function Toast({ toast, onClose }) {
                 onClose();
               }}
               className={`mt-6 w-full rounded-xl py-3 text-sm font-semibold text-white transition ${
-                esError ? "bg-rose-600 hover:bg-rose-700" : "bg-violet-600 hover:bg-violet-700"
+                esError
+                  ? "bg-rose-600 hover:bg-rose-700"
+                  : esWarning
+                    ? "bg-amber-500 hover:bg-amber-600"
+                    : "bg-violet-600 hover:bg-violet-700"
               }`}
             >
               Aceptar

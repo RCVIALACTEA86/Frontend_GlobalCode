@@ -180,8 +180,16 @@ function HomePage() {
         .catch((err) => {
           if (!active) return;
           setAccesoInfo(null);
-          setAccesoEstado("error");
-          setAccesoError(err.response?.data?.message || "Folio de Acceso no válido");
+          const data = err.response?.data;
+          if (data?.code === "FOLIO_ACCESO_CADUCADO") {
+            setAccesoEstado("caducado");
+            setAccesoError(
+              data.message || "El Folio de Acceso ha caducado, imposible enviar petición de Test.",
+            );
+          } else {
+            setAccesoEstado("error");
+            setAccesoError(data?.message || "Folio de Acceso no válido");
+          }
         });
     }, 400);
 
@@ -223,8 +231,9 @@ function HomePage() {
   const tiposCargados = new Set(proyectos.map((proyecto) => proyecto.tipo));
   const faltantes = ARCHIVOS_REQUERIDOS.filter((archivo) => !tiposCargados.has(archivo.tipo));
   const archivosCompletos = faltantes.length === 0;
+  const accesoCaducado = accesoEstado === "caducado";
   const foliosValidos = Boolean(empresa) && Boolean(accesoInfo);
-  const listoParaEnviar = !loading && archivosCompletos && foliosValidos;
+  const listoParaEnviar = !loading && archivosCompletos && foliosValidos && !accesoCaducado;
   const puedeEnviarTest = listoParaEnviar && !bloqueado && tieneAcceso;
 
   // Limpia el intervalo de la barra de progreso si se desmonta el componente.
@@ -250,6 +259,15 @@ function HomePage() {
       setTestStatus({
         type: "error",
         text: "El Folio de Acceso debe tener 12 caracteres (letras mayúsculas y números)",
+      });
+      return;
+    }
+
+    if (accesoCaducado) {
+      notify({
+        type: "warning",
+        title: "Folio caducado",
+        message: "El Folio de Acceso ha caducado, imposible enviar petición de Test.",
       });
       return;
     }
@@ -287,6 +305,7 @@ function HomePage() {
     procesoRef.current = intervalo;
 
     let apiError = null;
+    let apiWarning = null;
     try {
       await enviarPeticionTestRequest(folioLimpio, folioAccesoLimpio);
       try {
@@ -296,11 +315,22 @@ function HomePage() {
         /* el estado se refrescará en la próxima carga */
       }
     } catch (err) {
-      apiError = err.response?.data?.message || "No se pudo enviar la petición de Test";
+      const data = err.response?.data;
+      if (data?.code === "FOLIO_ACCESO_CADUCADO") {
+        setAccesoInfo(null);
+        setAccesoEstado("caducado");
+        setAccesoError(
+          data.message || "El Folio de Acceso ha caducado, imposible enviar petición de Test.",
+        );
+        apiWarning =
+          data.message || "El Folio de Acceso ha caducado, imposible enviar petición de Test.";
+      } else {
+        apiError = data?.message || "No se pudo enviar la petición de Test";
+      }
     }
 
     // La barra de carga dura 25 s: 10 s "Rescatando Archivos" y 15 s "Enviando Archivos al Compilador".
-    if (!apiError) {
+    if (!apiError && !apiWarning) {
       const restante = Math.max(0, 25000 - (Date.now() - inicio));
       if (restante > 0) {
         await new Promise((resolve) => setTimeout(resolve, restante));
@@ -317,6 +347,8 @@ function HomePage() {
 
     if (apiError) {
       notify({ type: "error", message: apiError });
+    } else if (apiWarning) {
+      notify({ type: "warning", title: "Folio caducado", message: apiWarning });
     } else {
       notify({
         duration: 0,
@@ -361,6 +393,7 @@ function HomePage() {
       return "Tu acceso de 24 horas ha vencido. Paga de nuevo ($40) o contrata el plan mensual ($90) para continuar.";
     if (bloqueado)
       return "Petición enviada. Para cargar o enviar otra petición, paga de nuevo ($40) o contrata el plan mensual ($90).";
+    if (accesoCaducado) return "";
     if (!tieneAcceso) return "";
     if (acceso?.suscripcionActiva)
       return "Puedes reenviar peticiones durante el mes. Los archivos y compilaciones se actualizarán.";
@@ -420,17 +453,7 @@ function HomePage() {
     iniciarEnvioTest();
   };
 
-  const botonTexto = haySubidasActivas
-    ? "Esperando carga de archivos…"
-    : plazoVencido
-      ? "Plazo vencido"
-      : bloqueado
-        ? "Ver planes para otra petición"
-        : !tieneAcceso
-          ? "Pagar para enviar test"
-          : enviandoTest
-            ? "Enviando…"
-            : "Enviar Petición de Test";
+  const botonTexto = "Enviar Petición de Test";
 
   const botonDeshabilitado = plazoVencido
     ? true
@@ -509,6 +532,13 @@ function HomePage() {
                   <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
                   {accesoInfo.nombres_aspirante} {accesoInfo.apellidos_aspirante}
                   <span className="font-normal text-slate-500">· {accesoInfo.estatus}</span>
+                </p>
+              )}
+
+              {accesoEstado === "caducado" && (
+                <p className="inline-flex items-center gap-1.5 text-sm font-medium text-amber-800">
+                  <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
+                  {accesoError}
                 </p>
               )}
 
@@ -646,6 +676,11 @@ function HomePage() {
                   </span>
                 )}
               </div>
+              {accesoCaducado && (
+                <p className="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-sm font-medium text-amber-800">
+                  El Folio de Acceso ha caducado, imposible enviar peticiones de Test.
+                </p>
+              )}
             </div>
             <button
               type="button"

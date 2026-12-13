@@ -18,7 +18,7 @@ export function NotifyProvider({ children }) {
 
   const notify = useCallback((payload) => {
     const data = typeof payload === "string" ? { message: payload } : payload || {};
-    const type = data.type === "error" ? "error" : "success";
+    const type = data.type === "error" ? "error" : data.type === "warning" ? "warning" : "success";
 
     if (timerRef.current) {
       clearTimeout(timerRef.current);
@@ -27,7 +27,9 @@ export function NotifyProvider({ children }) {
 
     setToast({
       type,
-      title: data.title ?? (type === "error" ? "Algo salió mal" : "¡Excelente!"),
+      title:
+        data.title ??
+        (type === "error" ? "Algo salió mal" : type === "warning" ? "Atención" : "¡Excelente!"),
       message: data.message ?? "",
       confirm: Boolean(data.confirm),
       acceptLabel: data.acceptLabel,
