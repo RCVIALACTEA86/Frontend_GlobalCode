@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import DashboardLayout from "../components/DashboardLayout";
-import pruebaTecnicaPdf from "../sources/Prueba_Tecnica_NET1.pdf";
+import pruebaTecnicaPdf from "../sources/Prueba_Técnica_V2.pdf";
 import { registrarDescargaDocumentacionRequest } from "../api/documentacion";
 import { obtenerEstadoRequest } from "../api/proyectos";
 import { useNotify } from "../context/useNotify";
@@ -100,7 +100,7 @@ function DocumentationPage() {
 
       const enlace = document.createElement("a");
       enlace.href = pruebaTecnicaPdf;
-      enlace.download = "Prueba_Tecnica_NET1.pdf";
+      enlace.download = "Prueba_Tecnica_V2.pdf";
       document.body.appendChild(enlace);
       enlace.click();
       enlace.remove();
