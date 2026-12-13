@@ -262,6 +262,14 @@ function HomePage() {
       return;
     }
 
+    if (!archivosCompletos) {
+      setTestStatus({
+        type: "error",
+        text: "Debes cargar el Backend, el Frontend y el Readme antes de enviar la petición de Test",
+      });
+      return;
+    }
+
     setTestStatus(null);
     setEnviandoTest(true);
     setProcesando(true);
