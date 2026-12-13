@@ -12,7 +12,7 @@ const OPCIONES = [
     descripcion: "Sube peticiones de Test sin límites durante 24 horas.",
     features: [
       "Peticiones ilimitadas durante 24 horas",
-      "Sube backend, frontend y readme sin límite",
+      "Sube backend, frontend, base de datos y readme sin límite",
       "Compilaciones de hasta 500MB",
       "Al terminar las 24 h puedes volver a pagar",
     ],

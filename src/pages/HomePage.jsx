@@ -16,6 +16,7 @@ import { useNotify } from "../context/useNotify";
 const ARCHIVOS_REQUERIDOS = [
   { tipo: "backend", label: "Backend" },
   { tipo: "frontend", label: "Frontend" },
+  { tipo: "bd", label: "Base de Datos" },
   { tipo: "readme", label: "Readme" },
 ];
 
@@ -283,7 +284,7 @@ function HomePage() {
     if (!archivosCompletos) {
       setTestStatus({
         type: "error",
-        text: "Debes cargar el Backend, el Frontend y el Readme antes de enviar la petición de Test",
+        text: "Debes cargar el Backend, el Frontend, la Base de Datos y el Readme antes de enviar la petición de Test",
       });
       return;
     }
@@ -401,7 +402,7 @@ function HomePage() {
       return "Puedes reenviar peticiones por un plazo de 24 hrs. Los archivos y compilaciones se actualizarán.";
     if (faltantes.length > 0)
       return `Faltan archivos: ${faltantes.map((archivo) => archivo.label).join(", ")}.`;
-    return "Los tres archivos están cargados. Ya puedes enviar la petición.";
+    return "Los cuatro archivos están cargados. Ya puedes enviar la petición.";
   })();
 
   // Plan libre (sin plan contratado): barra de 15 s que se interrumpe sin llegar al 100 %.
@@ -443,7 +444,7 @@ function HomePage() {
 
   const handleTestClick = () => {
     if (haySubidasActivas || plazoVencido || loading) return;
-    // No se puede enviar sin los folios válidos y los tres archivos cargados.
+    // No se puede enviar sin los folios válidos y los cuatro archivos cargados.
     if (!archivosCompletos || !foliosValidos) return;
     if (!tieneAcceso) {
       iniciarPlanLibre();
@@ -570,6 +571,15 @@ function HomePage() {
         />
 
         <UploadCard
+          titulo="Cargar Base de Datos"
+          descripcion="Sube un archivo .zip o .rar con tu base de datos. Se guardará en tu cuenta."
+          tipo="bd"
+          disabled={bloqueado}
+          onUploaded={cargarProyectos}
+          onUploadingChange={(activo) => marcarSubida("bd", activo)}
+        />
+
+        <UploadCard
           titulo="Cargar Readme"
           descripcion="Sube un archivo .txt o .md con tu readme. Se guardará en tu cuenta."
           tipo="readme"
@@ -598,7 +608,7 @@ function HomePage() {
               </div>
               <p className="mt-4 text-sm font-semibold text-slate-600">Aún no hay archivos</p>
               <p className="mt-1 max-w-xs text-sm text-slate-400">
-                Sube backend, proyecto completo o frontend (.zip / .rar).
+                Sube backend, frontend, base de datos (.zip / .rar) o readme (.txt / .md).
               </p>
             </div>
           ) : (
@@ -618,7 +628,9 @@ function HomePage() {
                           ? "Frontend"
                           : proyecto.tipo === "readme"
                             ? "Readme"
-                            : "Backend"}
+                            : proyecto.tipo === "bd"
+                              ? "Base de Datos"
+                              : "Backend"}
                       </span>
                       <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700">
                         <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
