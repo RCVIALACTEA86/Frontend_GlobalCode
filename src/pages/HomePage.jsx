@@ -222,9 +222,10 @@ function HomePage() {
 
   const tiposCargados = new Set(proyectos.map((proyecto) => proyecto.tipo));
   const faltantes = ARCHIVOS_REQUERIDOS.filter((archivo) => !tiposCargados.has(archivo.tipo));
+  const archivosCompletos = faltantes.length === 0;
   const foliosValidos = Boolean(empresa) && Boolean(accesoInfo);
-  const puedeEnviarTest =
-    !loading && !bloqueado && tieneAcceso && faltantes.length === 0 && foliosValidos;
+  const listoParaEnviar = !loading && archivosCompletos && foliosValidos;
+  const puedeEnviarTest = listoParaEnviar && !bloqueado && tieneAcceso;
 
   // Limpia el intervalo de la barra de progreso si se desmonta el componente.
   useEffect(
@@ -389,7 +390,9 @@ function HomePage() {
   const haySubidasActivas = Object.values(subidasEnCurso).some(Boolean);
 
   const handleTestClick = () => {
-    if (haySubidasActivas || plazoVencido) return;
+    if (haySubidasActivas || plazoVencido || loading) return;
+    // No se puede enviar sin los folios válidos y los tres archivos cargados.
+    if (!archivosCompletos || !foliosValidos) return;
     if (!tieneAcceso) {
       iniciarPlanLibre();
       return;
@@ -412,10 +415,10 @@ function HomePage() {
 
   const botonDeshabilitado = plazoVencido
     ? true
-    : haySubidasActivas
+    : haySubidasActivas || loading
       ? true
       : bloqueado || !tieneAcceso
-        ? false
+        ? !listoParaEnviar
         : !puedeEnviarTest || enviandoTest;
 
   return (
