@@ -563,7 +563,7 @@ function HomePage() {
 
         <UploadCard
           titulo="Cargar Frontend"
-          descripcion="Sube un archivo .zip o .rar con el Frontend, si esta separado del Backend. Se guardará en tu cuenta."
+          descripcion="Sube un archivo .zip o .rar con el Frontend, si esta separado del Backend."
           tipo="frontend"
           disabled={bloqueado}
           onUploaded={cargarProyectos}
