@@ -434,7 +434,7 @@ function HomePage() {
       title: "Límite alcanzado",
       duration: 0,
       message:
-        "La compilación de tu proyecto superó el maximo de carga permitida del Plan libre. Adquiere un Plan",
+        "La compilación de los archivos de tu proyecto superó el máximo de carga permitida por el server. Intenta eliminar archivos temporales o basura del proyecto o adquiere un Plan.",
       onAccept: () => navigate("/planes"),
     });
   };
