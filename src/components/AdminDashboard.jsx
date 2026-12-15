@@ -371,7 +371,7 @@ function AdminDashboard({ admin, onLogout }) {
 
   const esVistaUsuarios = view === "usuarios";
   const esVistaFolios = view === "folios";
-  const enviados = items.filter((item) => item.test_enviado).length;
+  const enviados = items.filter((item) => item.archivos_completos).length;
   const pendientes = items.length - enviados;
 
   const titulo = esVistaFolios
@@ -450,7 +450,7 @@ function AdminDashboard({ admin, onLogout }) {
                   </div>
                   <div className="rounded-2xl bg-white px-5 py-4 shadow-sm ring-1 ring-slate-200">
                     <p className="text-xs font-medium uppercase tracking-wider text-slate-500">
-                      Test enviado
+                      Archivos recibidos
                     </p>
                     <p className="mt-2 text-2xl font-bold text-emerald-600">{enviados}</p>
                   </div>
@@ -591,7 +591,7 @@ function AdminDashboard({ admin, onLogout }) {
                               <th className="px-6 py-3 font-medium">Correo</th>
                               <th className="px-6 py-3 font-medium">Registro</th>
                               <th className="px-6 py-3 font-medium">
-                                {esVistaUsuarios ? "Estado test" : "Rol"}
+                                {esVistaUsuarios ? "Archivos recibidos" : "Rol"}
                               </th>
                               {esVistaUsuarios && <th className="px-6 py-3 font-medium">Plan</th>}
                               {esVistaUsuarios && (
@@ -616,7 +616,7 @@ function AdminDashboard({ admin, onLogout }) {
                                 </td>
                                 <td className="px-6 py-4">
                                   {esVistaUsuarios ? (
-                                    <EstadoBadge enviado={item.test_enviado} />
+                                    <EstadoBadge enviado={item.archivos_completos} />
                                   ) : (
                                     <RolBadge rol={item.rol} />
                                   )}
@@ -671,7 +671,7 @@ function AdminDashboard({ admin, onLogout }) {
                             </div>
                             <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
                               {esVistaUsuarios ? (
-                                <EstadoBadge enviado={item.test_enviado} />
+                                <EstadoBadge enviado={item.archivos_completos} />
                               ) : (
                                 <RolBadge rol={item.rol} />
                               )}
