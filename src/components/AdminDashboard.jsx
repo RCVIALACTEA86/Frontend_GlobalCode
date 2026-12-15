@@ -122,6 +122,20 @@ function formatFecha(value) {
   return new Date(value).toLocaleDateString("es", { dateStyle: "medium" });
 }
 
+function formatFechaHora(value) {
+  if (!value) return "—";
+  return new Date(value).toLocaleString("es", {
+    dateStyle: "medium",
+    timeStyle: "short",
+  });
+}
+
+function planLabel(item) {
+  if (item.plan_tipo === "ilimitado") return "Ilimitado mensual";
+  if (item.plan_tipo === "unico") return "Acceso 24 h";
+  return "Plan";
+}
+
 function nombreCompleto(persona) {
   return [persona.nombres, persona.apellidos].filter(Boolean).join(" ").trim() || "Sin nombre";
 }
@@ -579,6 +593,7 @@ function AdminDashboard({ admin, onLogout }) {
                               <th className="px-6 py-3 font-medium">
                                 {esVistaUsuarios ? "Estado test" : "Rol"}
                               </th>
+                              {esVistaUsuarios && <th className="px-6 py-3 font-medium">Plan</th>}
                               {esVistaUsuarios && (
                                 <th className="px-6 py-3 font-medium">Acciones</th>
                               )}
@@ -606,6 +621,22 @@ function AdminDashboard({ admin, onLogout }) {
                                     <RolBadge rol={item.rol} />
                                   )}
                                 </td>
+                                {esVistaUsuarios && (
+                                  <td className="px-6 py-4">
+                                    {item.plan_adquirido_en ? (
+                                      <div className="flex flex-col gap-1">
+                                        <span className="whitespace-nowrap text-slate-600">
+                                          {formatFechaHora(item.plan_adquirido_en)}
+                                        </span>
+                                        <span className="w-fit rounded-full bg-violet-50 px-2 py-0.5 text-[11px] font-medium text-violet-700">
+                                          {planLabel(item)}
+                                        </span>
+                                      </div>
+                                    ) : (
+                                      <span className="text-slate-400">—</span>
+                                    )}
+                                  </td>
+                                )}
                                 {esVistaUsuarios && (
                                   <td className="px-6 py-4">
                                     <button
@@ -646,6 +677,18 @@ function AdminDashboard({ admin, onLogout }) {
                               )}
                               <span>· Registro: {formatFecha(item.creado_en)}</span>
                             </div>
+                            {esVistaUsuarios && (
+                              <p className="text-xs text-slate-500">
+                                {item.plan_adquirido_en ? (
+                                  <>
+                                    Plan: {planLabel(item)} ·{" "}
+                                    {formatFechaHora(item.plan_adquirido_en)}
+                                  </>
+                                ) : (
+                                  "Plan: sin compras"
+                                )}
+                              </p>
+                            )}
                             {esVistaUsuarios && (
                               <button
                                 type="button"
