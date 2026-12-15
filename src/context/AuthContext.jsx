@@ -13,10 +13,13 @@ export function AuthProvider({ children }) {
       if (res.data) {
         setUser(res.data);
         setIsAuthenticated(true);
+        return res.data;
       }
+      return null;
     } catch {
       setUser(null);
       setIsAuthenticated(false);
+      return null;
     } finally {
       setLoading(false);
     }

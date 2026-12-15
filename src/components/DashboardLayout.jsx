@@ -24,7 +24,12 @@ function DashboardLayout({ title, children }) {
   return (
     <div className="min-h-screen bg-violet-50">
       <div className="flex">
-        <DashboardSidebar onLogout={logout} open={menuOpen} onClose={() => setMenuOpen(false)} />
+        <DashboardSidebar
+          onLogout={logout}
+          open={menuOpen}
+          onClose={() => setMenuOpen(false)}
+          perfilesHabilitado={Boolean(user?.perfilesHabilitado)}
+        />
 
         <div className="flex min-h-screen flex-1 flex-col">
           <header className="flex items-center justify-between gap-3 px-6 py-6 sm:px-10">
@@ -37,7 +42,9 @@ function DashboardLayout({ title, children }) {
               >
                 <MenuIcon />
               </button>
-              <h1 className="truncate text-2xl font-bold text-violet-950 sm:text-3xl">{title}</h1>
+              <h1 className="break-words text-xl font-bold leading-tight text-violet-950 sm:text-3xl">
+                {title}
+              </h1>
             </div>
 
             <div className="flex items-center gap-3">

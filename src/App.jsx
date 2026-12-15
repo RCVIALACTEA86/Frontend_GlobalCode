@@ -5,6 +5,7 @@ import { NotifyProvider } from "./context/NotifyContext";
 import LoginPage from "./pages/LoginPage";
 import HomePage from "./pages/HomePage";
 import DocumentationPage from "./pages/DocumentationPage";
+import DocumentacionPerfilesPage from "./pages/DocumentacionPerfilesPage";
 import PlansPage from "./pages/PlansPage";
 import AdminPage from "./pages/AdminPage";
 
@@ -24,6 +25,7 @@ function App() {
               <Route path="/home" element={<HomePage />} />
               <Route path="/planes" element={<PlansPage />} />
               <Route path="/documentacion" element={<DocumentationPage />} />
+              <Route path="/documentacion-perfiles" element={<DocumentacionPerfilesPage />} />
             </Route>
           </Routes>
         </BrowserRouter>

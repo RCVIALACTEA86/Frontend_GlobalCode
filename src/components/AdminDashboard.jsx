@@ -5,6 +5,7 @@ import AdminFolios from "./AdminFolios";
 import {
   listarUsuariosRequest,
   eliminarUsuarioRequest,
+  actualizarPerfilesHabilitadoRequest,
   listarAdminsRequest,
   crearAdminRequest,
 } from "../api/admin";
@@ -167,6 +168,28 @@ function EstadoBadge({ enviado }) {
   );
 }
 
+function ToggleSwitch({ checked, onChange, disabled, label }) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      aria-label={label}
+      onClick={onChange}
+      disabled={disabled}
+      className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition disabled:cursor-not-allowed disabled:opacity-60 ${
+        checked ? "bg-violet-600" : "bg-slate-300"
+      }`}
+    >
+      <span
+        className={`inline-block h-5 w-5 rounded-full bg-white shadow transition ${
+          checked ? "translate-x-[1.375rem]" : "translate-x-0.5"
+        }`}
+      />
+    </button>
+  );
+}
+
 function RolBadge({ rol }) {
   const esSuper = rol === "superadmin";
   return (
@@ -257,6 +280,7 @@ function AdminDashboard({ admin, onLogout }) {
   const [createMsg, setCreateMsg] = useState(null);
   const [creating, setCreating] = useState(false);
   const [deletingId, setDeletingId] = useState(null);
+  const [togglingId, setTogglingId] = useState(null);
 
   const selectView = (id) => {
     if (id === view) return;
@@ -356,6 +380,32 @@ function AdminDashboard({ admin, onLogout }) {
     }
   };
 
+  const handleTogglePerfiles = async (usuario) => {
+    const nuevoEstado = !usuario.perfiles_habilitado;
+    setError("");
+    setTogglingId(usuario.idusuario);
+    try {
+      const res = await actualizarPerfilesHabilitadoRequest(usuario.idusuario, nuevoEstado);
+      const habilitado = Boolean(res.data?.perfiles_habilitado);
+      setItems((prev) =>
+        prev.map((item) =>
+          item.idusuario === usuario.idusuario
+            ? { ...item, perfiles_habilitado: habilitado }
+            : item,
+        ),
+      );
+      notify({
+        message: habilitado
+          ? "Sección Documentación & Perfiles habilitada para el usuario."
+          : "Sección Documentación & Perfiles deshabilitada para el usuario.",
+      });
+    } catch (err) {
+      setError(err.response?.data?.message || "No se pudo actualizar la sección del usuario");
+    } finally {
+      setTogglingId(null);
+    }
+  };
+
   const handleEliminarUsuario = (usuario) => {
     notify({
       type: "error",
@@ -443,19 +493,19 @@ function AdminDashboard({ admin, onLogout }) {
               {esVistaUsuarios && (
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                   <div className="rounded-2xl bg-white px-5 py-4 shadow-sm ring-1 ring-slate-200">
-                    <p className="text-xs font-medium uppercase tracking-wider text-slate-500">
+                    <p className="break-words text-xs font-medium uppercase leading-tight tracking-wider text-slate-500">
                       Total usuarios
                     </p>
                     <p className="mt-2 text-2xl font-bold text-violet-950">{items.length}</p>
                   </div>
                   <div className="rounded-2xl bg-white px-5 py-4 shadow-sm ring-1 ring-slate-200">
-                    <p className="text-xs font-medium uppercase tracking-wider text-slate-500">
+                    <p className="break-words text-xs font-medium uppercase leading-tight tracking-wider text-slate-500">
                       Archivos recibidos
                     </p>
                     <p className="mt-2 text-2xl font-bold text-emerald-600">{enviados}</p>
                   </div>
                   <div className="rounded-2xl bg-white px-5 py-4 shadow-sm ring-1 ring-slate-200">
-                    <p className="text-xs font-medium uppercase tracking-wider text-slate-500">
+                    <p className="break-words text-xs font-medium uppercase leading-tight tracking-wider text-slate-500">
                       Pendientes
                     </p>
                     <p className="mt-2 text-2xl font-bold text-amber-600">{pendientes}</p>
@@ -582,20 +632,33 @@ function AdminDashboard({ admin, onLogout }) {
                   ) : (
                     <>
                       <div className="hidden overflow-x-auto md:block">
-                        <table className="w-full text-left text-sm">
+                        <table
+                          className={`w-full text-left text-sm ${
+                            esVistaUsuarios ? "min-w-[900px]" : ""
+                          }`}
+                        >
                           <thead className="bg-slate-50 text-xs uppercase tracking-wider text-slate-500">
                             <tr>
-                              <th className="px-6 py-3 font-medium">
+                              <th className="whitespace-nowrap px-6 py-3 font-medium">
                                 {esVistaUsuarios ? "Usuario" : "Administrador"}
                               </th>
-                              <th className="px-6 py-3 font-medium">Correo</th>
-                              <th className="px-6 py-3 font-medium">Registro</th>
-                              <th className="px-6 py-3 font-medium">
+                              <th className="whitespace-nowrap px-6 py-3 font-medium">Correo</th>
+                              <th className="whitespace-nowrap px-6 py-3 font-medium">Registro</th>
+                              <th className="whitespace-nowrap px-6 py-3 font-medium">
                                 {esVistaUsuarios ? "Archivos recibidos" : "Rol"}
                               </th>
-                              {esVistaUsuarios && <th className="px-6 py-3 font-medium">Plan</th>}
                               {esVistaUsuarios && (
-                                <th className="px-6 py-3 font-medium">Acciones</th>
+                                <th className="whitespace-nowrap px-6 py-3 font-medium">Plan</th>
+                              )}
+                              {esVistaUsuarios && (
+                                <th className="whitespace-nowrap px-6 py-3 font-medium">
+                                  Perfiles
+                                </th>
+                              )}
+                              {esVistaUsuarios && (
+                                <th className="whitespace-nowrap px-6 py-3 font-medium">
+                                  Acciones
+                                </th>
                               )}
                             </tr>
                           </thead>
@@ -610,8 +673,10 @@ function AdminDashboard({ admin, onLogout }) {
                                     </span>
                                   </div>
                                 </td>
-                                <td className="px-6 py-4 text-slate-600">{item.correoregistro}</td>
-                                <td className="px-6 py-4 text-slate-500">
+                                <td className="max-w-[14rem] break-words px-6 py-4 text-slate-600">
+                                  {item.correoregistro}
+                                </td>
+                                <td className="whitespace-nowrap px-6 py-4 text-slate-500">
                                   {formatFecha(item.creado_en)}
                                 </td>
                                 <td className="px-6 py-4">
@@ -632,6 +697,20 @@ function AdminDashboard({ admin, onLogout }) {
                                           {planLabel(item)}
                                         </span>
                                       </div>
+                                    ) : (
+                                      <span className="text-slate-400">—</span>
+                                    )}
+                                  </td>
+                                )}
+                                {esVistaUsuarios && (
+                                  <td className="px-6 py-4">
+                                    {item.archivos_completos ? (
+                                      <ToggleSwitch
+                                        checked={Boolean(item.perfiles_habilitado)}
+                                        onChange={() => handleTogglePerfiles(item)}
+                                        disabled={togglingId === item.idusuario}
+                                        label={`Documentación & Perfiles para ${item.correoregistro}`}
+                                      />
                                     ) : (
                                       <span className="text-slate-400">—</span>
                                     )}
@@ -688,6 +767,19 @@ function AdminDashboard({ admin, onLogout }) {
                                   "Plan: sin compras"
                                 )}
                               </p>
+                            )}
+                            {esVistaUsuarios && item.archivos_completos && (
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="text-xs text-slate-500">
+                                  Documentación & Perfiles
+                                </span>
+                                <ToggleSwitch
+                                  checked={Boolean(item.perfiles_habilitado)}
+                                  onChange={() => handleTogglePerfiles(item)}
+                                  disabled={togglingId === item.idusuario}
+                                  label={`Documentación & Perfiles para ${item.correoregistro}`}
+                                />
+                              </div>
                             )}
                             {esVistaUsuarios && (
                               <button

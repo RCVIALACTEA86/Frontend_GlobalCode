@@ -40,6 +40,25 @@ function DocumentIcon() {
   );
 }
 
+function ProfileIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      className="h-5 w-5 shrink-0"
+    >
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"
+      />
+      <path strokeLinecap="round" strokeLinejoin="round" d="M9 13h6M9 16h4" />
+    </svg>
+  );
+}
+
 function CardIcon() {
   return (
     <svg
@@ -94,9 +113,13 @@ function CloseIcon() {
 const navItems = [
   { to: "/documentacion", label: "Documentación de Pruebas", icon: DocumentIcon },
   { to: "/home", label: "Peticiones de Test", icon: TestIcon },
+  { to: "/documentacion-perfiles", label: "Documentación & Perfiles", icon: ProfileIcon },
 ];
 
-function SidebarContent({ onLogout, onNavigate, onClose }) {
+function SidebarContent({ onLogout, onNavigate, onClose, perfilesHabilitado }) {
+  const items = navItems.filter(
+    (item) => item.to !== "/documentacion-perfiles" || perfilesHabilitado,
+  );
   return (
     <>
       <div className="flex items-center justify-between gap-2">
@@ -114,7 +137,7 @@ function SidebarContent({ onLogout, onNavigate, onClose }) {
       </div>
 
       <nav className="mt-8 space-y-1">
-        {navItems.map(({ to, label, icon: Icon }) => (
+        {items.map(({ to, label, icon: Icon }) => (
           <NavLink
             key={to}
             to={to}
@@ -162,12 +185,12 @@ function SidebarContent({ onLogout, onNavigate, onClose }) {
   );
 }
 
-function DashboardSidebar({ onLogout, open = false, onClose }) {
+function DashboardSidebar({ onLogout, open = false, onClose, perfilesHabilitado = false }) {
   return (
     <>
       {/* Sidebar de escritorio */}
       <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col overflow-hidden rounded-r-3xl bg-gradient-to-b from-[#7c3aed] via-[#6d28d9] to-[#4c1d95] p-6 lg:flex">
-        <SidebarContent onLogout={onLogout} />
+        <SidebarContent onLogout={onLogout} perfilesHabilitado={perfilesHabilitado} />
       </aside>
 
       {/* Fondo del drawer (móvil/tablet) */}
@@ -185,7 +208,12 @@ function DashboardSidebar({ onLogout, open = false, onClose }) {
           open ? "translate-x-0" : "-translate-x-full"
         }`}
       >
-        <SidebarContent onLogout={onLogout} onNavigate={onClose} onClose={onClose} />
+        <SidebarContent
+          onLogout={onLogout}
+          onNavigate={onClose}
+          onClose={onClose}
+          perfilesHabilitado={perfilesHabilitado}
+        />
       </aside>
     </>
   );
