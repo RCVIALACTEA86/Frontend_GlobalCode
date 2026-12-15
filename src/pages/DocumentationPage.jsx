@@ -145,7 +145,7 @@ function DocumentationPage() {
               <h3 className="font-semibold text-violet-950">Flujo de envío</h3>
               <ol className="mt-2 list-decimal space-y-1 pl-5">
                 <li>Descarga la documentación del test con el botón de abajo.</li>
-                <li>Carga los cuatro archivos en Peticiones de Test.</li>
+                <li>Carga los cuatro archivos en la sección "Peticiones de Test."</li>
                 <li>Cuando estén completos, pulsa “Enviar Petición de Test”.</li>
                 <li>Confirma el envío; después ya no podrás modificar los archivos.</li>
               </ol>
