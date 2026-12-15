@@ -2,7 +2,12 @@ import { useEffect, useState } from "react";
 import Brand from "./Brand";
 import PasswordField from "./PasswordField";
 import AdminFolios from "./AdminFolios";
-import { listarUsuariosRequest, listarAdminsRequest, crearAdminRequest } from "../api/admin";
+import {
+  listarUsuariosRequest,
+  eliminarUsuarioRequest,
+  listarAdminsRequest,
+  crearAdminRequest,
+} from "../api/admin";
 import { useNotify } from "../context/useNotify";
 
 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -237,6 +242,7 @@ function AdminDashboard({ admin, onLogout }) {
 
   const [createMsg, setCreateMsg] = useState(null);
   const [creating, setCreating] = useState(false);
+  const [deletingId, setDeletingId] = useState(null);
 
   const selectView = (id) => {
     if (id === view) return;
@@ -320,6 +326,33 @@ function AdminDashboard({ admin, onLogout }) {
     } finally {
       setCreating(false);
     }
+  };
+
+  const ejecutarEliminarUsuario = async (usuario) => {
+    setError("");
+    setDeletingId(usuario.idusuario);
+    try {
+      await eliminarUsuarioRequest(usuario.idusuario);
+      setItems((prev) => prev.filter((item) => item.idusuario !== usuario.idusuario));
+      notify({ message: "Usuario eliminado correctamente." });
+    } catch (err) {
+      setError(err.response?.data?.message || "No se pudo eliminar el usuario");
+    } finally {
+      setDeletingId(null);
+    }
+  };
+
+  const handleEliminarUsuario = (usuario) => {
+    notify({
+      type: "error",
+      title: "Eliminar usuario",
+      message: `¿Eliminar a "${nombreCompleto(usuario)}" (${usuario.correoregistro})? Se borrarán sus archivos y registros de pago.`,
+      confirm: true,
+      duration: 0,
+      acceptLabel: "Aceptar",
+      cancelLabel: "Cancelar",
+      onAccept: () => ejecutarEliminarUsuario(usuario),
+    });
   };
 
   const esVistaUsuarios = view === "usuarios";
@@ -546,6 +579,9 @@ function AdminDashboard({ admin, onLogout }) {
                               <th className="px-6 py-3 font-medium">
                                 {esVistaUsuarios ? "Estado test" : "Rol"}
                               </th>
+                              {esVistaUsuarios && (
+                                <th className="px-6 py-3 font-medium">Acciones</th>
+                              )}
                             </tr>
                           </thead>
                           <tbody className="divide-y divide-slate-100">
@@ -570,6 +606,18 @@ function AdminDashboard({ admin, onLogout }) {
                                     <RolBadge rol={item.rol} />
                                   )}
                                 </td>
+                                {esVistaUsuarios && (
+                                  <td className="px-6 py-4">
+                                    <button
+                                      type="button"
+                                      onClick={() => handleEliminarUsuario(item)}
+                                      disabled={deletingId === item.idusuario}
+                                      className="rounded-lg border border-rose-200 px-3 py-1.5 text-xs font-medium text-rose-600 transition hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-60"
+                                    >
+                                      {deletingId === item.idusuario ? "Eliminando…" : "Eliminar"}
+                                    </button>
+                                  </td>
+                                )}
                               </tr>
                             ))}
                           </tbody>
@@ -598,6 +646,16 @@ function AdminDashboard({ admin, onLogout }) {
                               )}
                               <span>· Registro: {formatFecha(item.creado_en)}</span>
                             </div>
+                            {esVistaUsuarios && (
+                              <button
+                                type="button"
+                                onClick={() => handleEliminarUsuario(item)}
+                                disabled={deletingId === item.idusuario}
+                                className="self-start rounded-lg border border-rose-200 px-3 py-1.5 text-xs font-medium text-rose-600 transition hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-60"
+                              >
+                                {deletingId === item.idusuario ? "Eliminando…" : "Eliminar"}
+                              </button>
+                            )}
                           </li>
                         ))}
                       </ul>
