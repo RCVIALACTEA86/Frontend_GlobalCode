@@ -262,7 +262,7 @@ function SidebarContent({ admin, view, onSelect, onLogout, onClose }) {
               onSelect(id);
               onClose?.();
             }}
-            className={`flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition ${
+            className={`flex w-full items-center justify-start gap-3 rounded-xl px-4 py-3 text-left text-sm font-medium transition ${
               view === id
                 ? "bg-white/15 text-white shadow-sm shadow-black/5"
                 : "text-violet-100/80 hover:bg-white/10 hover:text-white"
