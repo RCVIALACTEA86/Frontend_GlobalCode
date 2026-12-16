@@ -68,6 +68,21 @@ body {
   }
 }
 
+@keyframes gc-wave-amber-soft {
+  0% {
+    box-shadow: 0 0 4px 1px rgba(245, 158, 11, 0.5);
+    opacity: 1;
+  }
+  70% {
+    box-shadow: 0 0 9px 7px rgba(245, 158, 11, 0);
+    opacity: 1;
+  }
+  100% {
+    box-shadow: 0 0 11px 8px rgba(245, 158, 11, 0);
+    opacity: 0;
+  }
+}
+
 .gc-float {
   animation: gc-float 7s ease-in-out infinite;
 }
@@ -89,6 +104,10 @@ body {
   animation: gc-wave-amber 1.6s cubic-bezier(0, 0, 0.2, 1) infinite;
 }
 
+.gc-wave-amber-soft {
+  animation: gc-wave-amber-soft 1.6s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
 .gc-grid {
   background-image:
     linear-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px),
@@ -105,7 +124,8 @@ body {
   .gc-cursor,
   .gc-flow,
   .gc-wave,
-  .gc-wave-amber {
+  .gc-wave-amber,
+  .gc-wave-amber-soft {
     animation: none;
   }
 }

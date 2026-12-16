@@ -513,7 +513,7 @@ function HomePage() {
               {faltaFolioEmpresa && (
                 <p className="relative inline-flex items-center gap-1.5 rounded-md text-xs font-medium text-amber-800">
                   <span
-                    className="gc-wave-amber pointer-events-none absolute inset-0 rounded-md"
+                    className="gc-wave-amber-soft pointer-events-none absolute inset-0 rounded-md"
                     aria-hidden="true"
                   />
                   <span className="relative h-1.5 w-1.5 rounded-full bg-amber-500" />
@@ -568,7 +568,7 @@ function HomePage() {
               {faltaFolioAcceso && (
                 <p className="relative inline-flex items-center gap-1.5 rounded-md text-xs font-medium text-amber-800">
                   <span
-                    className="gc-wave-amber pointer-events-none absolute inset-0 rounded-md"
+                    className="gc-wave-amber-soft pointer-events-none absolute inset-0 rounded-md"
                     aria-hidden="true"
                   />
                   <span className="relative h-1.5 w-1.5 rounded-full bg-amber-500" />
