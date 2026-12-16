@@ -135,7 +135,7 @@ function DocumentationPage() {
               <h3 className="font-semibold text-violet-950">Archivos requeridos</h3>
               <ul className="mt-2 list-disc space-y-1 pl-5">
                 <li>Backend o proyecto completo (.zip / .rar).</li>
-                <li>Frontend (.zip / .rar).</li>
+                <li>Frontend (.zip / .rar, opcional).</li>
                 <li>Base de Datos (.zip / .rar).</li>
                 <li>Readme (.txt / .md).</li>
               </ul>
@@ -145,7 +145,9 @@ function DocumentationPage() {
               <h3 className="font-semibold text-violet-950">Flujo de envío</h3>
               <ol className="mt-2 list-decimal space-y-1 pl-5">
                 <li>Descarga la documentación del test con el botón de abajo.</li>
-                <li>Carga los cuatro archivos en la sección "Peticiones de Test."</li>
+                <li>
+                  Carga los archivos en la sección "Peticiones de Test." (el Frontend es opcional).
+                </li>
                 <li>Cuando estén completos, pulsa “Enviar Petición de Test”.</li>
                 <li>Confirma el envío; después ya no podrás modificar los archivos.</li>
               </ol>

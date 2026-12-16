@@ -13,9 +13,9 @@ import { validarFolioRequest } from "../api/empresas";
 import { validarFolioAccesoRequest } from "../api/accesos";
 import { useNotify } from "../context/useNotify";
 
+// El Frontend es opcional: no se exige para enviar la petición de Test.
 const ARCHIVOS_REQUERIDOS = [
   { tipo: "backend", label: "Backend" },
-  { tipo: "frontend", label: "Frontend" },
   { tipo: "bd", label: "Base de Datos" },
   { tipo: "readme", label: "Readme" },
 ];
@@ -284,7 +284,7 @@ function HomePage() {
     if (!archivosCompletos) {
       setTestStatus({
         type: "error",
-        text: "Debes cargar el Backend, el Frontend, la Base de Datos y el Readme antes de enviar la petición de Test",
+        text: "Debes cargar el Backend, la Base de Datos y el Readme antes de enviar la petición de Test (el Frontend es opcional)",
       });
       return;
     }
@@ -402,7 +402,7 @@ function HomePage() {
       return "Puedes reenviar peticiones por un plazo de 24 hrs. Los archivos y compilaciones se actualizarán.";
     if (faltantes.length > 0)
       return `Faltan archivos: ${faltantes.map((archivo) => archivo.label).join(", ")}.`;
-    return "Los cuatro archivos están cargados. Ya puedes enviar la petición.";
+    return "Los archivos requeridos están cargados. Ya puedes enviar la petición.";
   })();
 
   // Plan libre (sin plan contratado): barra de 15 s que se interrumpe sin llegar al 100 %.
@@ -444,7 +444,7 @@ function HomePage() {
 
   const handleTestClick = () => {
     if (haySubidasActivas || plazoVencido || loading) return;
-    // No se puede enviar sin los folios válidos y los cuatro archivos cargados.
+    // No se puede enviar sin los folios válidos y los archivos requeridos cargados.
     if (!archivosCompletos || !foliosValidos) return;
     if (!tieneAcceso) {
       iniciarPlanLibre();
@@ -562,8 +562,8 @@ function HomePage() {
         />
 
         <UploadCard
-          titulo="Cargar Frontend"
-          descripcion="Sube un archivo .zip o .rar con el Frontend, si esta separado del Backend."
+          titulo="Cargar Frontend (Opcional)"
+          descripcion="Opcional. Sube un archivo .zip o .rar con el Frontend, si esta separado del Backend."
           tipo="frontend"
           disabled={bloqueado}
           onUploaded={cargarProyectos}
