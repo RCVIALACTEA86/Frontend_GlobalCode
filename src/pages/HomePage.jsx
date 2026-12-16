@@ -464,6 +464,9 @@ function HomePage() {
         ? !listoParaEnviar
         : !puedeEnviarTest || enviandoTest;
 
+  // Efecto de onda cuando el usuario ya cargó Backend, Base de Datos y Readme y puede enviar la petición.
+  const mostrarOndaTest = archivosCompletos && !botonDeshabilitado;
+
   return (
     <DashboardLayout title="Peticiones de Test">
       <div className="flex flex-col gap-6">
@@ -698,15 +701,30 @@ function HomePage() {
                 </p>
               )}
             </div>
-            <button
-              type="button"
-              disabled={botonDeshabilitado}
-              onClick={handleTestClick}
-              className="w-full rounded-lg bg-violet-700 px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-violet-800 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-500 sm:w-auto"
-            >
-              {botonTexto}
-            </button>
+            <div className="relative w-full sm:w-auto sm:shrink-0">
+              {mostrarOndaTest && (
+                <span
+                  className="gc-wave pointer-events-none absolute inset-0 rounded-lg"
+                  aria-hidden="true"
+                />
+              )}
+              <button
+                type="button"
+                disabled={botonDeshabilitado}
+                onClick={handleTestClick}
+                className="relative w-full rounded-lg bg-violet-700 px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-violet-800 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-500 sm:w-auto"
+              >
+                {botonTexto}
+              </button>
+            </div>
           </div>
+
+          {mostrarOndaTest && (
+            <div className="mt-4 flex items-start gap-2 rounded-lg bg-amber-50 px-3 py-2 text-sm font-medium text-amber-800 ring-1 ring-amber-200">
+              <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500" />
+              <p>Para completar el proceso es necesario enviar la Petición de Test.</p>
+            </div>
+          )}
 
           {testStatus && (
             <p
