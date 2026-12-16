@@ -434,7 +434,7 @@ function HomePage() {
       title: "Límite alcanzado",
       duration: 0,
       message:
-        "La compilación de los archivos de tu proyecto superó el máximo de carga permitida por el server. Intenta eliminar archivos temporales o basura del proyecto o adquiere un Plan.",
+        "La compilación de los archivos de tu proyecto superó el máximo de carga permitida por el server. Intenta eliminar archivos temporales o residuos del proyecto que no se utilizarán o adquiere un Plan.",
       onAccept: () => navigate("/planes"),
     });
   };

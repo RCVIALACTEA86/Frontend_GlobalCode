@@ -244,8 +244,9 @@ function DocumentacionPerfilesPage() {
               ))}
             </ul>
             <p className="mt-4 rounded-xl bg-amber-50 px-4 py-3 text-sm font-medium text-amber-800 ring-1 ring-amber-200">
-              Todos los archivos deberán ser escaneados a color con excelente calidad y nitidez y
-              cargados en un solo archivo .zip o .rar.
+              Todos los archivos deberán ser escaneados a color con la mejor calidad y nitidez
+              posible en formato PDF. Los documentos deberán ser cargados en un solo archivo .zip o
+              .rar.
             </p>
           </div>
         </section>
