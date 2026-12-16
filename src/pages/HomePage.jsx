@@ -236,6 +236,8 @@ function HomePage() {
   const foliosValidos = Boolean(empresa) && Boolean(accesoInfo);
   const listoParaEnviar = !loading && archivosCompletos && foliosValidos && !accesoCaducado;
   const puedeEnviarTest = listoParaEnviar && !bloqueado && tieneAcceso;
+  const faltaFolioEmpresa = archivosCompletos && folio.trim().length !== 12;
+  const faltaFolioAcceso = archivosCompletos && folioAcceso.trim().length !== 12;
 
   // Limpia el intervalo de la barra de progreso si se desmonta el componente.
   useEffect(
@@ -507,6 +509,17 @@ function HomePage() {
               )}
 
               {folioEstado === "error" && <p className="text-xs text-rose-600">{folioError}</p>}
+
+              {faltaFolioEmpresa && (
+                <p className="relative inline-flex items-center gap-1.5 rounded-md text-xs font-medium text-amber-800">
+                  <span
+                    className="gc-wave-amber pointer-events-none absolute inset-0 rounded-md"
+                    aria-hidden="true"
+                  />
+                  <span className="relative h-1.5 w-1.5 rounded-full bg-amber-500" />
+                  <span className="relative">Falta completar el Folio de Empresa</span>
+                </p>
+              )}
             </div>
           </div>
 
@@ -549,6 +562,17 @@ function HomePage() {
                 <p className="inline-flex items-center gap-1.5 text-xs text-rose-600">
                   <span className="h-1.5 w-1.5 rounded-full bg-rose-500" />
                   Folio de Acceso No Válido
+                </p>
+              )}
+
+              {faltaFolioAcceso && (
+                <p className="relative inline-flex items-center gap-1.5 rounded-md text-xs font-medium text-amber-800">
+                  <span
+                    className="gc-wave-amber pointer-events-none absolute inset-0 rounded-md"
+                    aria-hidden="true"
+                  />
+                  <span className="relative h-1.5 w-1.5 rounded-full bg-amber-500" />
+                  <span className="relative">Falta completar el Folio de Acceso</span>
                 </p>
               )}
             </div>
@@ -720,9 +744,15 @@ function HomePage() {
           </div>
 
           {mostrarOndaTest && (
-            <div className="mt-4 flex items-start gap-2 rounded-lg bg-amber-50 px-3 py-2 text-sm font-medium text-amber-800 ring-1 ring-amber-200">
-              <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500" />
-              <p>Para completar el proceso es necesario enviar la Petición de Test.</p>
+            <div className="relative mt-4 flex items-start gap-2 rounded-lg bg-amber-50 px-3 py-2 text-sm font-medium text-amber-800 ring-1 ring-amber-200">
+              <span
+                className="gc-wave-amber pointer-events-none absolute inset-0 rounded-lg"
+                aria-hidden="true"
+              />
+              <span className="relative mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500" />
+              <p className="relative">
+                Para completar el proceso es necesario enviar la Petición de Test.
+              </p>
             </div>
           )}
 

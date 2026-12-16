@@ -53,6 +53,21 @@ body {
   }
 }
 
+@keyframes gc-wave-amber {
+  0% {
+    box-shadow: 0 0 8px 2px rgba(245, 158, 11, 0.85);
+    opacity: 1;
+  }
+  70% {
+    box-shadow: 0 0 16px 12px rgba(245, 158, 11, 0);
+    opacity: 1;
+  }
+  100% {
+    box-shadow: 0 0 18px 14px rgba(245, 158, 11, 0);
+    opacity: 0;
+  }
+}
+
 .gc-float {
   animation: gc-float 7s ease-in-out infinite;
 }
@@ -70,6 +85,10 @@ body {
   animation: gc-wave 1.6s cubic-bezier(0, 0, 0.2, 1) infinite;
 }
 
+.gc-wave-amber {
+  animation: gc-wave-amber 1.6s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
 .gc-grid {
   background-image:
     linear-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px),
@@ -85,7 +104,8 @@ body {
   .gc-float,
   .gc-cursor,
   .gc-flow,
-  .gc-wave {
+  .gc-wave,
+  .gc-wave-amber {
     animation: none;
   }
 }
