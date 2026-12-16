@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import Brand from "./Brand";
 import PasswordField from "./PasswordField";
 import AdminFolios from "./AdminFolios";
+import AdminDocumentos from "./AdminDocumentos";
 import {
   listarUsuariosRequest,
   eliminarUsuarioRequest,
@@ -68,6 +69,25 @@ function FoliosIcon() {
         d="M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z"
       />
       <path strokeLinecap="round" strokeLinejoin="round" d="M9.5 8h5M9.5 12h5M9.5 16h3" />
+    </svg>
+  );
+}
+
+function DocumentosIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      className="h-5 w-5 shrink-0"
+    >
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"
+      />
+      <path strokeLinecap="round" strokeLinejoin="round" d="M12 11v5m0 0 2-2m-2 2-2-2" />
     </svg>
   );
 }
@@ -207,6 +227,7 @@ function SidebarContent({ admin, view, onSelect, onLogout, onClose }) {
   const items = [
     { id: "usuarios", label: "Usuarios", icon: UsersIcon },
     { id: "folios", label: "Registros de Folios", icon: FoliosIcon },
+    { id: "documentos", label: "Documentos de Usuarios", icon: DocumentosIcon },
   ];
   if (admin.rol === "superadmin") {
     items.push({ id: "admins", label: "Admin", icon: ShieldIcon });
@@ -290,7 +311,7 @@ function AdminDashboard({ admin, onLogout }) {
   };
 
   useEffect(() => {
-    if (view === "folios") return undefined;
+    if (view === "folios" || view === "documentos") return undefined;
 
     let active = true;
 
@@ -421,19 +442,25 @@ function AdminDashboard({ admin, onLogout }) {
 
   const esVistaUsuarios = view === "usuarios";
   const esVistaFolios = view === "folios";
+  const esVistaDocumentos = view === "documentos";
+  const esVistaPropia = esVistaFolios || esVistaDocumentos;
   const enviados = items.filter((item) => item.archivos_completos).length;
   const pendientes = items.length - enviados;
 
   const titulo = esVistaFolios
     ? "Registros de Folios"
-    : esVistaUsuarios
-      ? "Usuarios registrados"
-      : "Cuentas de administración";
+    : esVistaDocumentos
+      ? "Documentos de Usuarios"
+      : esVistaUsuarios
+        ? "Usuarios registrados"
+        : "Cuentas de administración";
   const subtitulo = esVistaFolios
     ? "Gestiona los folios de empresa y los folios de acceso"
-    : esVistaUsuarios
-      ? "Usuarios registrados en la plataforma"
-      : "Gestiona las cuentas con rol de administrador";
+    : esVistaDocumentos
+      ? "Consulta y descarga los archivos de cada aspirante"
+      : esVistaUsuarios
+        ? "Usuarios registrados en la plataforma"
+        : "Gestiona las cuentas con rol de administrador";
 
   return (
     <div className="min-h-screen bg-violet-50">
@@ -476,10 +503,10 @@ function AdminDashboard({ admin, onLogout }) {
                 <MenuIcon />
               </button>
               <div className="min-w-0">
-                <h1 className="truncate text-2xl font-bold text-violet-950 sm:text-3xl">
+                <h1 className="break-words text-xl font-bold leading-tight text-violet-950 sm:text-3xl">
                   {titulo}
                 </h1>
-                <p className="mt-1 truncate text-sm text-slate-500">{subtitulo}</p>
+                <p className="mt-1 break-words text-sm text-slate-500">{subtitulo}</p>
               </div>
             </div>
 
@@ -606,11 +633,13 @@ function AdminDashboard({ admin, onLogout }) {
 
               {esVistaFolios && <AdminFolios />}
 
-              {!esVistaFolios && error && (
+              {esVistaDocumentos && <AdminDocumentos />}
+
+              {!esVistaPropia && error && (
                 <p className="rounded-lg bg-rose-50 px-4 py-3 text-sm text-rose-600">{error}</p>
               )}
 
-              {!esVistaFolios && (
+              {!esVistaPropia && (
                 <section className="rounded-3xl bg-white shadow-sm ring-1 ring-slate-200">
                   <div className="flex items-center justify-between gap-3 border-b border-slate-100 px-6 py-4">
                     <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-500">

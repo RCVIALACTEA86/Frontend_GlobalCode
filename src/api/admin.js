@@ -37,3 +37,15 @@ export const actualizarFolioAccesoRequest = (id, data) =>
 
 export const eliminarFolioAccesoRequest = (id) =>
   instanceAxios.delete(`/admin/folios/accesos/${id}`);
+
+export const listarDocumentosUsuariosRequest = () => instanceAxios.get("/admin/documentos");
+
+export const descargarDocumentoProyectoRequest = (id) =>
+  instanceAxios.get(`/admin/documentos/proyectos/${id}/descargar`, {
+    responseType: "blob",
+  });
+
+export const descargarDocumentoPerfilRequest = (idusuario) =>
+  instanceAxios.get(`/admin/documentos/perfiles/${idusuario}/descargar`, {
+    responseType: "blob",
+  });
