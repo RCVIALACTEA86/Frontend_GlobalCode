@@ -3,6 +3,8 @@ import Brand from "./Brand";
 import PasswordField from "./PasswordField";
 import AdminFolios from "./AdminFolios";
 import AdminDocumentos from "./AdminDocumentos";
+import AdminCorreo from "./AdminCorreo";
+import AdminPlantillasCorreo from "./AdminPlantillasCorreo";
 import {
   listarUsuariosRequest,
   eliminarUsuarioRequest,
@@ -88,6 +90,48 @@ function DocumentosIcon() {
         d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"
       />
       <path strokeLinecap="round" strokeLinejoin="round" d="M12 11v5m0 0 2-2m-2 2-2-2" />
+    </svg>
+  );
+}
+
+function MailIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      className="h-5 w-5 shrink-0"
+    >
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M4 6h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Z"
+      />
+      <path strokeLinecap="round" strokeLinejoin="round" d="m3 8 9 6 9-6" />
+    </svg>
+  );
+}
+
+function PlantillasIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      className="h-5 w-5 shrink-0"
+    >
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M4 5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5Z"
+      />
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="m9 9-2 3 2 3M15 9l2 3-2 3M13 8l-2 8"
+      />
     </svg>
   );
 }
@@ -228,6 +272,8 @@ function SidebarContent({ admin, view, onSelect, onLogout, onClose }) {
     { id: "usuarios", label: "Usuarios", icon: UsersIcon },
     { id: "folios", label: "Registros de Folios", icon: FoliosIcon },
     { id: "documentos", label: "Documentos de Usuarios", icon: DocumentosIcon },
+    { id: "correo", label: "Configuración de Correo", icon: MailIcon },
+    { id: "plantillas", label: "Plantillas de Correo", icon: PlantillasIcon },
   ];
   if (admin.rol === "superadmin") {
     items.push({ id: "admins", label: "Admin", icon: ShieldIcon });
@@ -311,7 +357,14 @@ function AdminDashboard({ admin, onLogout }) {
   };
 
   useEffect(() => {
-    if (view === "folios" || view === "documentos") return undefined;
+    if (
+      view === "folios" ||
+      view === "documentos" ||
+      view === "correo" ||
+      view === "plantillas"
+    ) {
+      return undefined;
+    }
 
     let active = true;
 
@@ -443,7 +496,10 @@ function AdminDashboard({ admin, onLogout }) {
   const esVistaUsuarios = view === "usuarios";
   const esVistaFolios = view === "folios";
   const esVistaDocumentos = view === "documentos";
-  const esVistaPropia = esVistaFolios || esVistaDocumentos;
+  const esVistaCorreo = view === "correo";
+  const esVistaPlantillas = view === "plantillas";
+  const esVistaPropia =
+    esVistaFolios || esVistaDocumentos || esVistaCorreo || esVistaPlantillas;
   const enviados = items.filter((item) => item.archivos_completos).length;
   const pendientes = items.length - enviados;
 
@@ -451,16 +507,24 @@ function AdminDashboard({ admin, onLogout }) {
     ? "Registros de Folios"
     : esVistaDocumentos
       ? "Documentos de Usuarios"
-      : esVistaUsuarios
-        ? "Usuarios registrados"
-        : "Cuentas de administración";
+      : esVistaCorreo
+        ? "Configuración de Correo"
+        : esVistaPlantillas
+          ? "Plantillas de Correo"
+          : esVistaUsuarios
+            ? "Usuarios registrados"
+            : "Cuentas de administración";
   const subtitulo = esVistaFolios
     ? "Gestiona los folios de empresa y los folios de acceso"
     : esVistaDocumentos
       ? "Consulta y descarga los archivos de cada aspirante"
-      : esVistaUsuarios
-        ? "Usuarios registrados en la plataforma"
-        : "Gestiona las cuentas con rol de administrador";
+      : esVistaCorreo
+        ? "Configura los correos personalizados de tu dominio con cPanel"
+        : esVistaPlantillas
+          ? "Crea y administra las plantillas HTML para los correos automáticos"
+          : esVistaUsuarios
+            ? "Usuarios registrados en la plataforma"
+            : "Gestiona las cuentas con rol de administrador";
 
   return (
     <div className="min-h-screen bg-violet-50">
@@ -634,6 +698,10 @@ function AdminDashboard({ admin, onLogout }) {
               {esVistaFolios && <AdminFolios />}
 
               {esVistaDocumentos && <AdminDocumentos />}
+
+              {esVistaCorreo && <AdminCorreo />}
+
+              {esVistaPlantillas && <AdminPlantillasCorreo />}
 
               {!esVistaPropia && error && (
                 <p className="rounded-lg bg-rose-50 px-4 py-3 text-sm text-rose-600">{error}</p>

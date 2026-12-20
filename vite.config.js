@@ -5,18 +5,18 @@ import { defineConfig, lazyPlugins } from "vite-plus";
 // https://vite.dev/config/
 export default defineConfig({
   server: {
-    port: 5120,
+    port: 5140,
     strictPort: true,
     proxy: {
       "/api": {
-        target: "http://localhost:5110",
+        target: "http://localhost:5141",
         changeOrigin: true,
         rewrite: (path) => path.replace(/^\/api/, "/apiglobalcode"),
       },
     },
   },
   preview: {
-    port: 5120,
+    port: 5140,
     strictPort: true,
   },
   fmt: {},

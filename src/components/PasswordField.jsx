@@ -6,6 +6,9 @@ function PasswordField({
   placeholder = "••••••••",
   minLength,
   autoComplete,
+  required = true,
+  value,
+  onChange,
 }) {
   const [show, setShow] = useState(false);
 
@@ -18,8 +21,10 @@ function PasswordField({
         placeholder={placeholder}
         minLength={minLength}
         autoComplete={autoComplete}
+        value={value}
+        onChange={onChange}
         className="w-full border-0 border-b border-slate-300 bg-transparent py-2 pr-10 text-base text-slate-900 placeholder-slate-400 outline-none transition-colors focus:border-violet-700 sm:text-sm"
-        required
+        required={required}
       />
       <button
         type="button"

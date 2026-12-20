@@ -32,6 +32,15 @@ export const listarFoliosAccesosRequest = () => instanceAxios.get("/admin/folios
 
 export const crearFolioAccesoRequest = (data) => instanceAxios.post("/admin/folios/accesos", data);
 
+export const importarFoliosAccesosRequest = (archivo) => {
+  const formData = new FormData();
+  formData.append("archivo", archivo);
+  return instanceAxios.post("/admin/folios/accesos/importar", formData);
+};
+
+export const procesarCorreoAutomaticoRequest = (data) =>
+  instanceAxios.post("/admin/folios/accesos/proceso-correo", data);
+
 export const actualizarFolioAccesoRequest = (id, data) =>
   instanceAxios.put(`/admin/folios/accesos/${id}`, data);
 
@@ -49,3 +58,39 @@ export const descargarDocumentoPerfilRequest = (idusuario) =>
   instanceAxios.get(`/admin/documentos/perfiles/${idusuario}/descargar`, {
     responseType: "blob",
   });
+
+export const listarConfigCorreoRequest = () => instanceAxios.get("/admin/correo");
+
+export const crearConfigCorreoRequest = (data) => instanceAxios.post("/admin/correo", data);
+
+export const actualizarConfigCorreoRequest = (id, data) => instanceAxios.put(`/admin/correo/${id}`, data);
+
+export const eliminarConfigCorreoRequest = (id) => instanceAxios.delete(`/admin/correo/${id}`);
+
+export const marcarConfigPredeterminadaRequest = (id) =>
+  instanceAxios.patch(`/admin/correo/${id}/predeterminada`);
+
+export const probarConexionCorreoRequest = (id) => instanceAxios.post(`/admin/correo/${id}/probar`);
+
+export const listarPlantillasCorreoRequest = () => instanceAxios.get("/admin/plantillas-correo");
+
+export const crearPlantillaCorreoRequest = (data) =>
+  instanceAxios.post("/admin/plantillas-correo", data);
+
+export const actualizarPlantillaCorreoRequest = (id, data) =>
+  instanceAxios.put(`/admin/plantillas-correo/${id}`, data);
+
+export const eliminarPlantillaCorreoRequest = (id) =>
+  instanceAxios.delete(`/admin/plantillas-correo/${id}`);
+
+export const subirFirmaPlantillaRequest = (id, archivo) => {
+  const formData = new FormData();
+  formData.append("firma", archivo);
+  return instanceAxios.post(`/admin/plantillas-correo/${id}/firma`, formData);
+};
+
+export const eliminarFirmaPlantillaRequest = (id) =>
+  instanceAxios.delete(`/admin/plantillas-correo/${id}/firma`);
+
+export const obtenerFirmaPlantillaRequest = (id) =>
+  instanceAxios.get(`/admin/plantillas-correo/${id}/firma`, { responseType: "blob" });
