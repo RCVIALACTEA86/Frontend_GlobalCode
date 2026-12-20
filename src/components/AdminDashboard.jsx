@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import Brand from "./Brand";
 import PasswordField from "./PasswordField";
 import AdminFolios from "./AdminFolios";
@@ -127,11 +127,7 @@ function PlantillasIcon() {
         strokeLinejoin="round"
         d="M4 5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5Z"
       />
-      <path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        d="m9 9-2 3 2 3M15 9l2 3-2 3M13 8l-2 8"
-      />
+      <path strokeLinecap="round" strokeLinejoin="round" d="m9 9-2 3 2 3M15 9l2 3-2 3M13 8l-2 8" />
     </svg>
   );
 }
@@ -192,6 +188,32 @@ function formatFechaHora(value) {
   return new Date(value).toLocaleString("es", {
     dateStyle: "medium",
     timeStyle: "short",
+  });
+}
+
+function claveDia(value) {
+  if (!value) return "sin-fecha";
+  const fecha = new Date(value);
+  if (Number.isNaN(fecha.getTime())) return "sin-fecha";
+  const mes = String(fecha.getMonth() + 1).padStart(2, "0");
+  const dia = String(fecha.getDate()).padStart(2, "0");
+  return `${fecha.getFullYear()}-${mes}-${dia}`;
+}
+
+function etiquetaDia(value) {
+  if (!value) return "Sin fecha";
+  const fecha = new Date(value);
+  if (Number.isNaN(fecha.getTime())) return "Sin fecha";
+  const hoy = new Date();
+  const ayer = new Date();
+  ayer.setDate(hoy.getDate() - 1);
+  const clave = claveDia(fecha);
+  if (clave === claveDia(hoy)) return "Hoy";
+  if (clave === claveDia(ayer)) return "Ayer";
+  return fecha.toLocaleDateString("es", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
   });
 }
 
@@ -357,12 +379,7 @@ function AdminDashboard({ admin, onLogout }) {
   };
 
   useEffect(() => {
-    if (
-      view === "folios" ||
-      view === "documentos" ||
-      view === "correo" ||
-      view === "plantillas"
-    ) {
+    if (view === "folios" || view === "documentos" || view === "correo" || view === "plantillas") {
       return undefined;
     }
 
@@ -498,8 +515,7 @@ function AdminDashboard({ admin, onLogout }) {
   const esVistaDocumentos = view === "documentos";
   const esVistaCorreo = view === "correo";
   const esVistaPlantillas = view === "plantillas";
-  const esVistaPropia =
-    esVistaFolios || esVistaDocumentos || esVistaCorreo || esVistaPlantillas;
+  const esVistaPropia = esVistaFolios || esVistaDocumentos || esVistaCorreo || esVistaPlantillas;
   const enviados = items.filter((item) => item.archivos_completos).length;
   const pendientes = items.length - enviados;
 
@@ -760,136 +776,178 @@ function AdminDashboard({ admin, onLogout }) {
                             </tr>
                           </thead>
                           <tbody className="divide-y divide-slate-100">
-                            {items.map((item) => (
-                              <tr key={item.idusuario} className="transition hover:bg-violet-50/50">
-                                <td className="px-6 py-4">
-                                  <div className="flex min-w-0 items-center gap-3">
-                                    <Avatar persona={item} />
-                                    <span className="min-w-0 truncate font-medium text-slate-900">
-                                      {nombreCompleto(item)}
-                                    </span>
-                                  </div>
-                                </td>
-                                <td className="max-w-[14rem] break-words px-6 py-4 text-slate-600">
-                                  {item.correoregistro}
-                                </td>
-                                <td className="whitespace-nowrap px-6 py-4 text-slate-500">
-                                  {formatFecha(item.creado_en)}
-                                </td>
-                                <td className="px-6 py-4">
-                                  {esVistaUsuarios ? (
-                                    <EstadoBadge enviado={item.archivos_completos} />
-                                  ) : (
-                                    <RolBadge rol={item.rol} />
+                            {items.map((item, index) => {
+                              const iniciaDia =
+                                esVistaUsuarios &&
+                                (index === 0 ||
+                                  claveDia(item.creado_en) !==
+                                    claveDia(items[index - 1].creado_en));
+                              return (
+                                <Fragment key={item.idusuario}>
+                                  {iniciaDia && (
+                                    <tr className="bg-slate-50/60">
+                                      <td
+                                        colSpan={7}
+                                        className={`px-6 pb-2 pt-4 ${
+                                          index === 0 ? "" : "border-t-2 border-violet-200"
+                                        }`}
+                                      >
+                                        <div className="flex items-center gap-3">
+                                          <span className="whitespace-nowrap text-xs font-semibold uppercase tracking-wider text-violet-700">
+                                            {etiquetaDia(item.creado_en)}
+                                          </span>
+                                          <span className="h-px flex-1 bg-violet-700" />
+                                        </div>
+                                      </td>
+                                    </tr>
                                   )}
-                                </td>
-                                {esVistaUsuarios && (
-                                  <td className="px-6 py-4">
-                                    {item.plan_adquirido_en ? (
-                                      <div className="flex flex-col gap-1">
-                                        <span className="whitespace-nowrap text-slate-600">
-                                          {formatFechaHora(item.plan_adquirido_en)}
-                                        </span>
-                                        <span className="w-fit rounded-full bg-violet-50 px-2 py-0.5 text-[11px] font-medium text-violet-700">
-                                          {planLabel(item)}
+                                  <tr className="transition hover:bg-violet-50/50">
+                                    <td className="px-6 py-4">
+                                      <div className="flex min-w-0 items-center gap-3">
+                                        <Avatar persona={item} />
+                                        <span className="min-w-0 truncate font-medium text-slate-900">
+                                          {nombreCompleto(item)}
                                         </span>
                                       </div>
-                                    ) : (
-                                      <span className="text-slate-400">—</span>
+                                    </td>
+                                    <td className="max-w-[14rem] break-words px-6 py-4 text-slate-600">
+                                      {item.correoregistro}
+                                    </td>
+                                    <td className="whitespace-nowrap px-6 py-4 text-slate-500">
+                                      {formatFecha(item.creado_en)}
+                                    </td>
+                                    <td className="px-6 py-4">
+                                      {esVistaUsuarios ? (
+                                        <EstadoBadge enviado={item.archivos_completos} />
+                                      ) : (
+                                        <RolBadge rol={item.rol} />
+                                      )}
+                                    </td>
+                                    {esVistaUsuarios && (
+                                      <td className="px-6 py-4">
+                                        {item.plan_adquirido_en ? (
+                                          <div className="flex flex-col gap-1">
+                                            <span className="whitespace-nowrap text-slate-600">
+                                              {formatFechaHora(item.plan_adquirido_en)}
+                                            </span>
+                                            <span className="w-fit rounded-full bg-violet-50 px-2 py-0.5 text-[11px] font-medium text-violet-700">
+                                              {planLabel(item)}
+                                            </span>
+                                          </div>
+                                        ) : (
+                                          <span className="text-slate-400">—</span>
+                                        )}
+                                      </td>
                                     )}
-                                  </td>
-                                )}
-                                {esVistaUsuarios && (
-                                  <td className="px-6 py-4">
-                                    {item.archivos_completos ? (
-                                      <ToggleSwitch
-                                        checked={Boolean(item.perfiles_habilitado)}
-                                        onChange={() => handleTogglePerfiles(item)}
-                                        disabled={togglingId === item.idusuario}
-                                        label={`Documentación & Perfiles para ${item.correoregistro}`}
-                                      />
-                                    ) : (
-                                      <span className="text-slate-400">—</span>
+                                    {esVistaUsuarios && (
+                                      <td className="px-6 py-4">
+                                        {item.archivos_completos ? (
+                                          <ToggleSwitch
+                                            checked={Boolean(item.perfiles_habilitado)}
+                                            onChange={() => handleTogglePerfiles(item)}
+                                            disabled={togglingId === item.idusuario}
+                                            label={`Documentación & Perfiles para ${item.correoregistro}`}
+                                          />
+                                        ) : (
+                                          <span className="text-slate-400">—</span>
+                                        )}
+                                      </td>
                                     )}
-                                  </td>
-                                )}
-                                {esVistaUsuarios && (
-                                  <td className="px-6 py-4">
-                                    <button
-                                      type="button"
-                                      onClick={() => handleEliminarUsuario(item)}
-                                      disabled={deletingId === item.idusuario}
-                                      className="rounded-lg border border-rose-200 px-3 py-1.5 text-xs font-medium text-rose-600 transition hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-60"
-                                    >
-                                      {deletingId === item.idusuario ? "Eliminando…" : "Eliminar"}
-                                    </button>
-                                  </td>
-                                )}
-                              </tr>
-                            ))}
+                                    {esVistaUsuarios && (
+                                      <td className="px-6 py-4">
+                                        <button
+                                          type="button"
+                                          onClick={() => handleEliminarUsuario(item)}
+                                          disabled={deletingId === item.idusuario}
+                                          className="rounded-lg border border-rose-200 px-3 py-1.5 text-xs font-medium text-rose-600 transition hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-60"
+                                        >
+                                          {deletingId === item.idusuario
+                                            ? "Eliminando…"
+                                            : "Eliminar"}
+                                        </button>
+                                      </td>
+                                    )}
+                                  </tr>
+                                </Fragment>
+                              );
+                            })}
                           </tbody>
                         </table>
                       </div>
 
                       <ul className="divide-y divide-slate-100 md:hidden">
-                        {items.map((item) => (
-                          <li key={item.idusuario} className="flex flex-col gap-3 px-6 py-4">
-                            <div className="flex min-w-0 items-center gap-3">
-                              <Avatar persona={item} />
-                              <div className="min-w-0">
-                                <p className="truncate text-sm font-semibold text-slate-900">
-                                  {nombreCompleto(item)}
-                                </p>
-                                <p className="truncate text-xs text-slate-500">
-                                  {item.correoregistro}
-                                </p>
-                              </div>
-                            </div>
-                            <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
-                              {esVistaUsuarios ? (
-                                <EstadoBadge enviado={item.archivos_completos} />
-                              ) : (
-                                <RolBadge rol={item.rol} />
+                        {items.map((item, index) => {
+                          const iniciaDia =
+                            esVistaUsuarios &&
+                            (index === 0 ||
+                              claveDia(item.creado_en) !== claveDia(items[index - 1].creado_en));
+                          return (
+                            <li key={item.idusuario} className="flex flex-col gap-3 px-6 py-4">
+                              {iniciaDia && (
+                                <div className="flex items-center gap-3">
+                                  <span className="whitespace-nowrap text-xs font-semibold uppercase tracking-wider text-violet-700">
+                                    {etiquetaDia(item.creado_en)}
+                                  </span>
+                                  <span className="h-px flex-1 bg-violet-700" />
+                                </div>
                               )}
-                              <span>· Registro: {formatFecha(item.creado_en)}</span>
-                            </div>
-                            {esVistaUsuarios && (
-                              <p className="text-xs text-slate-500">
-                                {item.plan_adquirido_en ? (
-                                  <>
-                                    Plan: {planLabel(item)} ·{" "}
-                                    {formatFechaHora(item.plan_adquirido_en)}
-                                  </>
-                                ) : (
-                                  "Plan: sin compras"
-                                )}
-                              </p>
-                            )}
-                            {esVistaUsuarios && item.archivos_completos && (
-                              <div className="flex items-center justify-between gap-2">
-                                <span className="text-xs text-slate-500">
-                                  Documentación & Perfiles
-                                </span>
-                                <ToggleSwitch
-                                  checked={Boolean(item.perfiles_habilitado)}
-                                  onChange={() => handleTogglePerfiles(item)}
-                                  disabled={togglingId === item.idusuario}
-                                  label={`Documentación & Perfiles para ${item.correoregistro}`}
-                                />
+                              <div className="flex min-w-0 items-center gap-3">
+                                <Avatar persona={item} />
+                                <div className="min-w-0">
+                                  <p className="truncate text-sm font-semibold text-slate-900">
+                                    {nombreCompleto(item)}
+                                  </p>
+                                  <p className="truncate text-xs text-slate-500">
+                                    {item.correoregistro}
+                                  </p>
+                                </div>
                               </div>
-                            )}
-                            {esVistaUsuarios && (
-                              <button
-                                type="button"
-                                onClick={() => handleEliminarUsuario(item)}
-                                disabled={deletingId === item.idusuario}
-                                className="self-start rounded-lg border border-rose-200 px-3 py-1.5 text-xs font-medium text-rose-600 transition hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-60"
-                              >
-                                {deletingId === item.idusuario ? "Eliminando…" : "Eliminar"}
-                              </button>
-                            )}
-                          </li>
-                        ))}
+                              <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+                                {esVistaUsuarios ? (
+                                  <EstadoBadge enviado={item.archivos_completos} />
+                                ) : (
+                                  <RolBadge rol={item.rol} />
+                                )}
+                                <span>· Registro: {formatFecha(item.creado_en)}</span>
+                              </div>
+                              {esVistaUsuarios && (
+                                <p className="text-xs text-slate-500">
+                                  {item.plan_adquirido_en ? (
+                                    <>
+                                      Plan: {planLabel(item)} ·{" "}
+                                      {formatFechaHora(item.plan_adquirido_en)}
+                                    </>
+                                  ) : (
+                                    "Plan: sin compras"
+                                  )}
+                                </p>
+                              )}
+                              {esVistaUsuarios && item.archivos_completos && (
+                                <div className="flex items-center justify-between gap-2">
+                                  <span className="text-xs text-slate-500">
+                                    Documentación & Perfiles
+                                  </span>
+                                  <ToggleSwitch
+                                    checked={Boolean(item.perfiles_habilitado)}
+                                    onChange={() => handleTogglePerfiles(item)}
+                                    disabled={togglingId === item.idusuario}
+                                    label={`Documentación & Perfiles para ${item.correoregistro}`}
+                                  />
+                                </div>
+                              )}
+                              {esVistaUsuarios && (
+                                <button
+                                  type="button"
+                                  onClick={() => handleEliminarUsuario(item)}
+                                  disabled={deletingId === item.idusuario}
+                                  className="self-start rounded-lg border border-rose-200 px-3 py-1.5 text-xs font-medium text-rose-600 transition hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-60"
+                                >
+                                  {deletingId === item.idusuario ? "Eliminando…" : "Eliminar"}
+                                </button>
+                              )}
+                            </li>
+                          );
+                        })}
                       </ul>
                     </>
                   )}

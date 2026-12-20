@@ -1000,7 +1000,7 @@ function AdminFolios() {
                               <span className="whitespace-nowrap text-xs font-semibold uppercase tracking-wider text-violet-700">
                                 {etiquetaDia(acceso.fecha)}
                               </span>
-                              <span className="h-px flex-1 bg-slate-200" />
+                              <span className="h-px flex-1 bg-violet-700" />
                             </div>
                           </td>
                         </tr>
@@ -1073,7 +1073,7 @@ function AdminFolios() {
                       <span className="whitespace-nowrap text-xs font-semibold uppercase tracking-wider text-violet-700">
                         {etiquetaDia(acceso.fecha)}
                       </span>
-                      <span className="h-px flex-1 bg-slate-200" />
+                      <span className="h-px flex-1 bg-violet-700" />
                     </div>
                   )}
                   <div className="flex items-center justify-between gap-2">
