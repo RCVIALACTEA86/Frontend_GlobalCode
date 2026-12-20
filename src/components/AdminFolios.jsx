@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import {
   listarUsuariosRequest,
   listarFoliosEmpresasRequest,
@@ -42,6 +42,32 @@ function formatFecha(value) {
   return new Date(value).toLocaleString("es", {
     dateStyle: "medium",
     timeStyle: "short",
+  });
+}
+
+function claveDia(value) {
+  if (!value) return "sin-fecha";
+  const fecha = new Date(value);
+  if (Number.isNaN(fecha.getTime())) return "sin-fecha";
+  const mes = String(fecha.getMonth() + 1).padStart(2, "0");
+  const dia = String(fecha.getDate()).padStart(2, "0");
+  return `${fecha.getFullYear()}-${mes}-${dia}`;
+}
+
+function etiquetaDia(value) {
+  if (!value) return "Sin fecha";
+  const fecha = new Date(value);
+  if (Number.isNaN(fecha.getTime())) return "Sin fecha";
+  const hoy = new Date();
+  const ayer = new Date();
+  ayer.setDate(hoy.getDate() - 1);
+  const clave = claveDia(fecha);
+  if (clave === claveDia(hoy)) return "Hoy";
+  if (clave === claveDia(ayer)) return "Ayer";
+  return fecha.toLocaleDateString("es", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
   });
 }
 
@@ -164,10 +190,7 @@ function ProcesoCorreoModal({ onClose, procesando, children }) {
         >
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <h2
-                id="proceso-correo-modal-title"
-                className="text-lg font-bold text-violet-950"
-              >
+              <h2 id="proceso-correo-modal-title" className="text-lg font-bold text-violet-950">
                 Proceso de Correo Automático
               </h2>
               <p className="mt-1 text-sm text-slate-500">
@@ -960,50 +983,75 @@ function AdminFolios() {
                   </td>
                 </tr>
               ) : (
-                accesos.map((acceso) => (
-                  <tr key={acceso.id} className="transition hover:bg-violet-50/50">
-                    <td className="px-4 py-3 text-slate-900">{acceso.nombres_aspirante}</td>
-                    <td className="px-4 py-3 text-slate-600">{acceso.apellidos_aspirante}</td>
-                    <td className="px-4 py-3 text-slate-600">{acceso.correo_aspirante || "—"}</td>
-                    <td className="px-4 py-3 font-mono font-medium text-slate-900">
-                      {acceso.folio}
-                    </td>
-                    <td className="px-4 py-3 text-slate-500">{formatFecha(acceso.fecha)}</td>
-                    <td className="px-4 py-3">
-                      <span
-                        className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-medium ${
-                          String(acceso.estatus).toLowerCase() === "activo"
-                            ? "bg-emerald-50 text-emerald-700"
-                            : "bg-slate-100 text-slate-600"
-                        }`}
-                      >
-                        {acceso.estatus}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3">
-                      <CorreoEnviadoBadge enviado={Boolean(acceso.correo_enviado)} />
-                    </td>
-                    <td className="px-4 py-3">
-                      <div className="flex items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={() => abrirEditarAcceso(acceso)}
-                          className="rounded-lg border border-violet-200 px-3 py-1.5 text-xs font-medium text-violet-700 transition hover:bg-violet-50"
-                        >
-                          Editar
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleEliminarAcceso(acceso)}
-                          disabled={eliminando === `acceso-${acceso.id}`}
-                          className="rounded-lg border border-rose-200 px-3 py-1.5 text-xs font-medium text-rose-600 transition hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-60"
-                        >
-                          {eliminando === `acceso-${acceso.id}` ? "Eliminando…" : "Eliminar"}
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))
+                accesos.map((acceso, index) => {
+                  const iniciaDia =
+                    index === 0 || claveDia(acceso.fecha) !== claveDia(accesos[index - 1].fecha);
+                  return (
+                    <Fragment key={acceso.id}>
+                      {iniciaDia && (
+                        <tr className="bg-slate-50/60">
+                          <td
+                            colSpan={8}
+                            className={`px-4 pb-2 pt-4 ${
+                              index === 0 ? "" : "border-t-2 border-violet-200"
+                            }`}
+                          >
+                            <div className="flex items-center gap-3">
+                              <span className="whitespace-nowrap text-xs font-semibold uppercase tracking-wider text-violet-700">
+                                {etiquetaDia(acceso.fecha)}
+                              </span>
+                              <span className="h-px flex-1 bg-slate-200" />
+                            </div>
+                          </td>
+                        </tr>
+                      )}
+                      <tr className="transition hover:bg-violet-50/50">
+                        <td className="px-4 py-3 text-slate-900">{acceso.nombres_aspirante}</td>
+                        <td className="px-4 py-3 text-slate-600">{acceso.apellidos_aspirante}</td>
+                        <td className="px-4 py-3 text-slate-600">
+                          {acceso.correo_aspirante || "—"}
+                        </td>
+                        <td className="px-4 py-3 font-mono font-medium text-slate-900">
+                          {acceso.folio}
+                        </td>
+                        <td className="px-4 py-3 text-slate-500">{formatFecha(acceso.fecha)}</td>
+                        <td className="px-4 py-3">
+                          <span
+                            className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-medium ${
+                              String(acceso.estatus).toLowerCase() === "activo"
+                                ? "bg-emerald-50 text-emerald-700"
+                                : "bg-slate-100 text-slate-600"
+                            }`}
+                          >
+                            {acceso.estatus}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3">
+                          <CorreoEnviadoBadge enviado={Boolean(acceso.correo_enviado)} />
+                        </td>
+                        <td className="px-4 py-3">
+                          <div className="flex items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => abrirEditarAcceso(acceso)}
+                              className="rounded-lg border border-violet-200 px-3 py-1.5 text-xs font-medium text-violet-700 transition hover:bg-violet-50"
+                            >
+                              Editar
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleEliminarAcceso(acceso)}
+                              disabled={eliminando === `acceso-${acceso.id}`}
+                              className="rounded-lg border border-rose-200 px-3 py-1.5 text-xs font-medium text-rose-600 transition hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-60"
+                            >
+                              {eliminando === `acceso-${acceso.id}` ? "Eliminando…" : "Eliminar"}
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    </Fragment>
+                  );
+                })
               )}
             </tbody>
           </table>
@@ -1015,52 +1063,66 @@ function AdminFolios() {
               Aún no hay folios de acceso registrados.
             </li>
           ) : (
-            accesos.map((acceso) => (
-              <li key={acceso.id} className="flex flex-col gap-2 py-4">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-sm font-semibold text-slate-900">
-                    {acceso.folio}
-                  </span>
-                  <span
-                    className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-medium ${
-                      String(acceso.estatus).toLowerCase() === "activo"
-                        ? "bg-emerald-50 text-emerald-700"
-                        : "bg-slate-100 text-slate-600"
-                    }`}
-                  >
-                    {acceso.estatus}
-                  </span>
-                </div>
-                <p className="text-sm font-medium text-slate-700">
-                  {acceso.nombres_aspirante} {acceso.apellidos_aspirante}
-                </p>
-                <p className="text-xs text-slate-500">{acceso.correo_aspirante || "—"}</p>
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-xs text-slate-500">Correo enviado:</span>
-                  <CorreoEnviadoBadge enviado={Boolean(acceso.correo_enviado)} />
-                </div>
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs text-slate-400">Fecha: {formatFecha(acceso.fecha)}</span>
-                  <div className="flex shrink-0 items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => abrirEditarAcceso(acceso)}
-                      className="rounded-lg border border-violet-200 px-3 py-1.5 text-xs font-medium text-violet-700 transition hover:bg-violet-50"
+            accesos.map((acceso, index) => {
+              const iniciaDia =
+                index === 0 || claveDia(acceso.fecha) !== claveDia(accesos[index - 1].fecha);
+              return (
+                <li key={acceso.id} className="flex flex-col gap-2 py-4">
+                  {iniciaDia && (
+                    <div className="flex items-center gap-3 pb-1">
+                      <span className="whitespace-nowrap text-xs font-semibold uppercase tracking-wider text-violet-700">
+                        {etiquetaDia(acceso.fecha)}
+                      </span>
+                      <span className="h-px flex-1 bg-slate-200" />
+                    </div>
+                  )}
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono text-sm font-semibold text-slate-900">
+                      {acceso.folio}
+                    </span>
+                    <span
+                      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-medium ${
+                        String(acceso.estatus).toLowerCase() === "activo"
+                          ? "bg-emerald-50 text-emerald-700"
+                          : "bg-slate-100 text-slate-600"
+                      }`}
                     >
-                      Editar
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleEliminarAcceso(acceso)}
-                      disabled={eliminando === `acceso-${acceso.id}`}
-                      className="rounded-lg border border-rose-200 px-3 py-1.5 text-xs font-medium text-rose-600 transition hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-60"
-                    >
-                      {eliminando === `acceso-${acceso.id}` ? "Eliminando…" : "Eliminar"}
-                    </button>
+                      {acceso.estatus}
+                    </span>
                   </div>
-                </div>
-              </li>
-            ))
+                  <p className="text-sm font-medium text-slate-700">
+                    {acceso.nombres_aspirante} {acceso.apellidos_aspirante}
+                  </p>
+                  <p className="text-xs text-slate-500">{acceso.correo_aspirante || "—"}</p>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-xs text-slate-500">Correo enviado:</span>
+                    <CorreoEnviadoBadge enviado={Boolean(acceso.correo_enviado)} />
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs text-slate-400">
+                      Fecha: {formatFecha(acceso.fecha)}
+                    </span>
+                    <div className="flex shrink-0 items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => abrirEditarAcceso(acceso)}
+                        className="rounded-lg border border-violet-200 px-3 py-1.5 text-xs font-medium text-violet-700 transition hover:bg-violet-50"
+                      >
+                        Editar
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleEliminarAcceso(acceso)}
+                        disabled={eliminando === `acceso-${acceso.id}`}
+                        className="rounded-lg border border-rose-200 px-3 py-1.5 text-xs font-medium text-rose-600 transition hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-60"
+                      >
+                        {eliminando === `acceso-${acceso.id}` ? "Eliminando…" : "Eliminar"}
+                      </button>
+                    </div>
+                  </div>
+                </li>
+              );
+            })
           )}
         </ul>
       </section>
@@ -1495,34 +1557,36 @@ function AdminFolios() {
             </form>
           )}
 
-          {procesoResumen && Array.isArray(procesoResumen.detalle) && procesoResumen.detalle.length > 0 && (
-            <div className="mt-4">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="text-sm font-semibold text-slate-700">Resumen de correos</h3>
-                <span className="text-xs text-slate-500">
-                  Total: {Number(procesoResumen.total) || 0} · Enviados:{" "}
-                  {Number(procesoResumen.enviados) || 0} · Fallidos:{" "}
-                  {Number(procesoResumen.fallidos) || 0} · Omitidos:{" "}
-                  {Number(procesoResumen.omitidos) || 0}
-                </span>
+          {procesoResumen &&
+            Array.isArray(procesoResumen.detalle) &&
+            procesoResumen.detalle.length > 0 && (
+              <div className="mt-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="text-sm font-semibold text-slate-700">Resumen de correos</h3>
+                  <span className="text-xs text-slate-500">
+                    Total: {Number(procesoResumen.total) || 0} · Enviados:{" "}
+                    {Number(procesoResumen.enviados) || 0} · Fallidos:{" "}
+                    {Number(procesoResumen.fallidos) || 0} · Omitidos:{" "}
+                    {Number(procesoResumen.omitidos) || 0}
+                  </span>
+                </div>
+                <ul className="mt-2 max-h-64 space-y-1.5 overflow-y-auto break-words rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700">
+                  {procesoResumen.detalle.map((item, index) => (
+                    <li key={`${item.id ?? "registro"}-${index}`} className="break-words">
+                      <span
+                        className={`mr-1 inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium ${estadoResumenClasses[item.estado] ?? "bg-slate-100 text-slate-600"}`}
+                      >
+                        {estadoResumenLabel[item.estado] || item.estado}
+                      </span>
+                      <span className="font-semibold">{item.nombre || "Sin nombre"}</span>
+                      {item.correo ? ` (${item.correo})` : ""}
+                      {item.folio ? ` — Folio: ${item.folio}` : ""}
+                      {item.motivo ? ` — ${item.motivo}` : ""}
+                    </li>
+                  ))}
+                </ul>
               </div>
-              <ul className="mt-2 max-h-64 space-y-1.5 overflow-y-auto break-words rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700">
-                {procesoResumen.detalle.map((item, index) => (
-                  <li key={`${item.id ?? "registro"}-${index}`} className="break-words">
-                    <span
-                      className={`mr-1 inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium ${estadoResumenClasses[item.estado] ?? "bg-slate-100 text-slate-600"}`}
-                    >
-                      {estadoResumenLabel[item.estado] || item.estado}
-                    </span>
-                    <span className="font-semibold">{item.nombre || "Sin nombre"}</span>
-                    {item.correo ? ` (${item.correo})` : ""}
-                    {item.folio ? ` — Folio: ${item.folio}` : ""}
-                    {item.motivo ? ` — ${item.motivo}` : ""}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
+            )}
         </ProcesoCorreoModal>
       )}
     </div>
