@@ -45,6 +45,15 @@ function formatFecha(value) {
   });
 }
 
+function normalizarTexto(value) {
+  return String(value ?? "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .toLowerCase();
+}
+
 function claveDia(value) {
   if (!value) return "sin-fecha";
   const fecha = new Date(value);
@@ -255,6 +264,7 @@ function AdminFolios() {
   const [empresas, setEmpresas] = useState([]);
   const [accesos, setAccesos] = useState([]);
   const [usuarios, setUsuarios] = useState([]);
+  const [busquedaAcceso, setBusquedaAcceso] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -747,6 +757,22 @@ function AdminFolios() {
     }
   };
 
+  const terminoBusquedaAcceso = normalizarTexto(busquedaAcceso);
+  const accesosFiltrados = terminoBusquedaAcceso
+    ? accesos.filter((acceso) => {
+        const nombreCompleto = normalizarTexto(
+          `${acceso.nombres_aspirante ?? ""} ${acceso.apellidos_aspirante ?? ""}`,
+        );
+        const correo = normalizarTexto(acceso.correo_aspirante);
+        const folio = normalizarTexto(acceso.folio);
+        return (
+          nombreCompleto.includes(terminoBusquedaAcceso) ||
+          correo.includes(terminoBusquedaAcceso) ||
+          folio.includes(terminoBusquedaAcceso)
+        );
+      })
+    : accesos;
+
   const pendientesCorreo = accesos.filter((item) => !item.correo_enviado).length;
 
   if (loading) {
@@ -930,6 +956,37 @@ function AdminFolios() {
           </div>
         </div>
 
+        <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex w-full max-w-md gap-2">
+            <label htmlFor="buscar-folio-acceso" className="sr-only">
+              Buscar folios de acceso
+            </label>
+            <input
+              id="buscar-folio-acceso"
+              type="search"
+              value={busquedaAcceso}
+              onChange={(event) => setBusquedaAcceso(event.target.value)}
+              placeholder="Buscar por nombre, apellidos, correo o folio…"
+              autoComplete="off"
+              className={`${inputClass} min-w-0 flex-1`}
+            />
+            {busquedaAcceso && (
+              <button
+                type="button"
+                onClick={() => setBusquedaAcceso("")}
+                className="shrink-0 rounded-lg border border-violet-200 px-3 py-2 text-xs font-semibold text-violet-700 transition hover:bg-violet-50"
+              >
+                Limpiar
+              </button>
+            )}
+          </div>
+          {terminoBusquedaAcceso && (
+            <p className="text-xs text-slate-500 sm:text-sm" role="status" aria-live="polite">
+              {`${accesosFiltrados.length} resultado${accesosFiltrados.length === 1 ? "" : "s"}`}
+            </p>
+          )}
+        </div>
+
         {importandoAcceso && !importAccesoMsg && (
           <div
             className="mt-4 rounded-lg border border-violet-100 bg-violet-50 px-3 py-2.5"
@@ -976,16 +1033,19 @@ function AdminFolios() {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {accesos.length === 0 ? (
+              {accesosFiltrados.length === 0 ? (
                 <tr>
                   <td colSpan={8} className="px-4 py-8 text-center text-slate-500">
-                    Aún no hay folios de acceso registrados.
+                    {accesos.length === 0
+                      ? "Aún no hay folios de acceso registrados."
+                      : "No se encontraron folios de acceso que coincidan con la búsqueda."}
                   </td>
                 </tr>
               ) : (
-                accesos.map((acceso, index) => {
+                accesosFiltrados.map((acceso, index) => {
                   const iniciaDia =
-                    index === 0 || claveDia(acceso.fecha) !== claveDia(accesos[index - 1].fecha);
+                    index === 0 ||
+                    claveDia(acceso.fecha) !== claveDia(accesosFiltrados[index - 1].fecha);
                   return (
                     <Fragment key={acceso.id}>
                       {iniciaDia && (
@@ -1058,14 +1118,17 @@ function AdminFolios() {
         </div>
 
         <ul className="mt-6 divide-y divide-slate-100 md:hidden">
-          {accesos.length === 0 ? (
+          {accesosFiltrados.length === 0 ? (
             <li className="py-8 text-center text-sm text-slate-500">
-              Aún no hay folios de acceso registrados.
+              {accesos.length === 0
+                ? "Aún no hay folios de acceso registrados."
+                : "No se encontraron folios de acceso que coincidan con la búsqueda."}
             </li>
           ) : (
-            accesos.map((acceso, index) => {
+            accesosFiltrados.map((acceso, index) => {
               const iniciaDia =
-                index === 0 || claveDia(acceso.fecha) !== claveDia(accesos[index - 1].fecha);
+                index === 0 ||
+                claveDia(acceso.fecha) !== claveDia(accesosFiltrados[index - 1].fecha);
               return (
                 <li key={acceso.id} className="flex flex-col gap-2 py-4">
                   {iniciaDia && (
