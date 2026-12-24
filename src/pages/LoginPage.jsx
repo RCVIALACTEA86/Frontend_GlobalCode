@@ -222,7 +222,7 @@ function LoginPage() {
             onClick={switchMode}
             className="font-semibold text-violet-700 transition hover:text-violet-800"
           >
-            {isRegister ? "Iniciar sesión" : "Crear cuenta"}
+            {isRegister ? "Iniciar sesión" : "Crea una cuenta."}
           </button>
         </p>
       </form>
