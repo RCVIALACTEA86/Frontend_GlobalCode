@@ -216,7 +216,7 @@ function LoginPage() {
         )}
 
         <p className="mt-6 text-center text-sm text-slate-500 sm:mt-8">
-          {isRegister ? "¿Ya tienes cuenta?" : "¿No tienes cuenta?"}{" "}
+          {isRegister ? "¿Ya tienes cuenta?" : "¿Aún no te has registrado?"}{" "}
           <button
             type="button"
             onClick={switchMode}
